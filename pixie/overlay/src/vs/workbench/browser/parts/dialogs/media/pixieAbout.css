@@ -1,0 +1,108 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) The Pixie Code contributors. All rights reserved.
+ *  Licensed under the MIT License. See LICENSE in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+/* Pixie Code: Help > About dialog */
+
+.monaco-dialog-box.pixie-about {
+	width: 420px;
+}
+
+/* The logo takes the place of the dialog icon */
+.monaco-dialog-box.pixie-about .dialog-message-row > .dialog-icon {
+	flex: 0 0 96px;
+	width: 96px;
+	height: 96px;
+	margin: 4px 0 10px;
+	background: url('./pixie-about-icon.svg') center / contain no-repeat;
+	filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25));
+}
+
+.monaco-dialog-box.pixie-about .dialog-message {
+	font-size: 22px;
+	font-weight: 700;
+	letter-spacing: 0.2px;
+	justify-content: center;
+	margin-bottom: 2px;
+}
+
+.monaco-dialog-box.pixie-about .dialog-message-body {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	width: 100%;
+}
+
+.monaco-dialog-box.pixie-about .pixie-about-tagline {
+	color: var(--vscode-descriptionForeground);
+	margin-bottom: 14px;
+}
+
+.monaco-dialog-box.pixie-about .pixie-about-contacts {
+	display: flex;
+	gap: 8px;
+	flex-wrap: wrap;
+	justify-content: center;
+}
+
+.monaco-dialog-box.pixie-about .pixie-about-contact {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 5px 12px;
+	border-radius: 999px;
+	border: 1px solid var(--vscode-widget-border, var(--vscode-contrastBorder, rgba(128, 128, 128, 0.35)));
+	background: var(--vscode-textCodeBlock-background);
+	color: var(--vscode-foreground);
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.monaco-dialog-box.pixie-about .pixie-about-contact:hover {
+	border-color: var(--vscode-focusBorder);
+}
+
+.monaco-dialog-box.pixie-about .pixie-about-contact .codicon {
+	color: var(--vscode-textLink-foreground);
+}
+
+.monaco-dialog-box.pixie-about .pixie-about-contact-label {
+	color: var(--vscode-descriptionForeground);
+}
+
+.monaco-dialog-box.pixie-about .pixie-about-contact-value {
+	font-weight: 600;
+}
+
+.monaco-dialog-box.pixie-about .pixie-about-help {
+	color: var(--vscode-descriptionForeground);
+	font-size: 12px;
+	margin: 8px 0 14px;
+}
+
+.monaco-dialog-box.pixie-about .pixie-about-details {
+	align-self: stretch;
+	margin: 0;
+	padding: 10px 12px;
+	border-radius: 6px;
+	background: var(--vscode-textCodeBlock-background);
+	font-family: var(--monaco-monospace-font);
+	font-size: 11px;
+	line-height: 17px;
+	text-align: left;
+	white-space: pre-wrap;
+	user-select: text;
+	-webkit-user-select: text;
+}
+
+.monaco-dialog-box.pixie-about .pixie-about-credits {
+	color: var(--vscode-descriptionForeground);
+	font-size: 11px;
+	margin-top: 10px;
+}
+
+.monaco-dialog-box.pixie-about .pixie-about-credits a {
+	color: var(--vscode-textLink-foreground);
+	cursor: pointer;
+}
