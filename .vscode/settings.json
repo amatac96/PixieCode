@@ -1,0 +1,18 @@
+{
+  // The build downloads the VS Code source into vscode/ and writes the app
+  // to VSCode-*/. Keep the editor from watching and indexing them: it is
+  // slow, and on Windows it locks files while npm installs.
+  "files.watcherExclude": {
+    "**/vscode/**": true,
+    "**/VSCode-*/**": true
+  },
+  "files.exclude": {
+    "vscode": true,
+    "VSCode-*": true
+  },
+  "search.exclude": {
+    "vscode": true,
+    "VSCode-*": true
+  },
+  "git.ignoreLimitWarning": true
+}

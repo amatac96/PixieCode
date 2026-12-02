@@ -1,0 +1,32 @@
+diff --git a/src/vs/platform/theme/electron-main/themeMainServiceImpl.ts b/src/vs/platform/theme/electron-main/themeMainServiceImpl.ts
+index 0009eb39..8209861b 100644
+--- a/src/vs/platform/theme/electron-main/themeMainServiceImpl.ts
++++ b/src/vs/platform/theme/electron-main/themeMainServiceImpl.ts
+@@ -21,7 +21,7 @@ import { IThemeMainService } from './themeMainService.js';
+ // These default colors match our default themes
+ // editor background color ("Dark Modern", etc...)
+ const DEFAULT_BG_LIGHT = '#FFFFFF';
+-const DEFAULT_BG_DARK = '#1F1F1F';
++const DEFAULT_BG_DARK = '#1E1E1E';
+ const DEFAULT_BG_HC_BLACK = '#000000';
+ const DEFAULT_BG_HC_LIGHT = '#FFFFFF';
+ 
+diff --git a/src/vs/workbench/services/themes/common/workbenchThemeService.ts b/src/vs/workbench/services/themes/common/workbenchThemeService.ts
+index 35917200..1a1b13c3 100644
+--- a/src/vs/workbench/services/themes/common/workbenchThemeService.ts
++++ b/src/vs/workbench/services/themes/common/workbenchThemeService.ts
+@@ -40,12 +40,12 @@ export enum ThemeSettings {
+ }
+ 
+ export namespace ThemeSettingDefaults {
+-	export const COLOR_THEME_DARK = 'Dark 2026';
++	export const COLOR_THEME_DARK = 'Visual Studio Dark';
+ 	export const COLOR_THEME_LIGHT = 'Light 2026';
+ 	export const COLOR_THEME_HC_DARK = 'Default High Contrast';
+ 	export const COLOR_THEME_HC_LIGHT = 'Default High Contrast Light';
+ 
+-	export const FILE_ICON_THEME = 'vs-seti';
++	export const FILE_ICON_THEME = 'vscode-icons';
+ 	export const PRODUCT_ICON_THEME = 'Default';
+ }
+ 

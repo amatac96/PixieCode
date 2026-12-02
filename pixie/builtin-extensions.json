@@ -1,0 +1,18 @@
+[
+  {
+    "name": "vscode-icons-team.vscode-icons",
+    "version": "13.0.0",
+    "sha256": "0f38ea41a7a9395d79d2ca712b5930009416fa609b9a77f9eb90247125258983",
+    "repo": "https://github.com/vscode-icons/vscode-icons",
+    "metadata": {
+      "id": "9ccc1dd7-7ec4-4a46-bd4f-7d7b8b9d322a",
+      "publisherId": {
+        "publisherId": "652ad61d-3a6a-48ca-ab1a-80dc8953b2b6",
+        "publisherName": "vscode-icons-team",
+        "displayName": "vscode-icons-team",
+        "flags": ""
+      },
+      "publisherDisplayName": "vscode-icons-team"
+    }
+  }
+]
