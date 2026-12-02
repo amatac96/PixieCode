@@ -1,0 +1,44 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) The Pixie Code contributors. All rights reserved.
+ *  Licensed under the MIT License. See LICENSE in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+/* Pixie Code: the Pixie Code logo watermark in the bottom right corner of the
+   Welcome page, the same size as the empty editor watermark (editorgroupview.css),
+   with the same images, one per theme kind. */
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .gettingStartedSlideCategories::before {
+	content: '';
+	position: absolute;
+	right: 48px;
+	bottom: 48px;
+	width: min(256px, 30%);
+	aspect-ratio: 1;
+	background: url('../../../../browser/parts/editor/media/letterpress-light.svg') center / contain no-repeat;
+	pointer-events: none;
+	z-index: 0;
+}
+
+.monaco-workbench.vs-dark .part.editor > .content .gettingStartedContainer .gettingStartedSlideCategories::before {
+	background-image: url('../../../../browser/parts/editor/media/letterpress-dark.svg');
+}
+
+.monaco-workbench.hc-light .part.editor > .content .gettingStartedContainer .gettingStartedSlideCategories::before {
+	background-image: url('../../../../browser/parts/editor/media/letterpress-hcLight.svg');
+}
+
+.monaco-workbench.hc-black .part.editor > .content .gettingStartedContainer .gettingStartedSlideCategories::before {
+	background-image: url('../../../../browser/parts/editor/media/letterpress-hcDark.svg');
+}
+
+/* Content stays above the watermark */
+.monaco-workbench .part.editor > .content .gettingStartedContainer .gettingStartedSlideCategories > * {
+	position: relative;
+	z-index: 1;
+}
+
+/* Narrow or short editor: the corner would fall under the text, so hide it */
+.monaco-workbench .part.editor > .content .gettingStartedContainer.width-constrained .gettingStartedSlideCategories::before,
+.monaco-workbench .part.editor > .content .gettingStartedContainer.height-constrained .gettingStartedSlideCategories::before {
+	display: none;
+}

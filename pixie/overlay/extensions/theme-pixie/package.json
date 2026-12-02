@@ -1,0 +1,37 @@
+{
+  "name": "theme-pixie",
+  "displayName": "%displayName%",
+  "description": "%description%",
+  "version": "0.1.0",
+  "publisher": "pixiecode",
+  "license": "MIT",
+  "engines": {
+    "vscode": "*"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "contributes": {
+    "configurationDefaults": {
+      "vsicons.dontShowNewVersionMessage": true
+    },
+    "themes": [
+      {
+        "id": "Pixie Dark",
+        "label": "%themeDark%",
+        "uiTheme": "vs-dark",
+        "path": "./themes/pixie-dark-color-theme.json"
+      },
+      {
+        "id": "Pixie Light",
+        "label": "%themeLight%",
+        "uiTheme": "vs",
+        "path": "./themes/pixie-light-color-theme.json"
+      }
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/amatac96/PixieCode.git"
+  }
+}
