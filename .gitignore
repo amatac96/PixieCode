@@ -3,7 +3,7 @@ VS*/*
 VSCode*
 .DS_Store
 *.env
-assets/
+/assets/
 build/windows/msi/releasedir
 build/windows/msi/Files*.wxs
 build/windows/msi/Files*.wixobj
