@@ -162,6 +162,12 @@ Signing, when available (the builds work without it, unsigned):
 
 The release notes come from [`release_notes.md`](../release_notes.md).
 
+## Website
+
+The website lives in [`website/`](../website/): plain HTML, CSS and JavaScript, no build step. `.github/workflows/website.yml` publishes it on GitHub Pages (free for public repositories) at `https://amatac96.github.io/PixieCode/` whenever `website/` changes on `main`. One-time setup: **Settings > Pages > Build and deployment > Source: GitHub Actions**.
+
+The download buttons read the latest release from the GitHub API and link straight to the right file, with the releases page as the fallback. Pixie's sprites on the page (`website/assets/pixie-sprites.js`) come from the same `tools/pixie_sprites.py` as the app's.
+
 ## Getting updates from VSCodium
 
 ```bash
