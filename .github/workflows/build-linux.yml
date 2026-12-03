@@ -54,6 +54,7 @@ jobs:
       - name: Check existing releases
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VSCODE_ARCH: x64 # the Linux checks are per architecture
         run: ./check_tags.sh
 
   compile:
