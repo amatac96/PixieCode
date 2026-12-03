@@ -1,0 +1,68 @@
+# Pixie Code: start a release.
+#
+# Run it by hand (Actions > Release > Run workflow). It creates the GitHub release
+# with the source code, then starts the Windows, macOS and Linux builds, which add
+# their installers to the same release and update the PixieCode-versions repo.
+#
+# Adapted from VSCodium's publish-stable-spearhead.yml.
+
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      new_release:
+        type: boolean
+        description: New release even if VS Code did not change
+      dont_dispatch:
+        type: boolean
+        description: Only create the release, don't start the builds
+
+env:
+  APP_NAME: PixieCode
+  ASSETS_REPOSITORY: ${{ github.repository }}
+  BINARY_NAME: pixiecode
+  GH_REPO_PATH: ${{ github.repository }}
+  GITHUB_BRANCH: main
+  ORG_NAME: ${{ github.repository_owner }}
+  OS_NAME: linux
+  VERSIONS_REPOSITORY: ${{ github.repository_owner }}/PixieCode-versions
+  VSCODE_QUALITY: stable
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the release and start the builds
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.GITHUB_BRANCH }}
+          persist-credentials: false
+
+      - name: Clone VS Code repo
+        run: . get_repo.sh
+
+      - name: Check existing releases
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NEW_RELEASE: ${{ github.event.inputs.new_release }}
+          IS_SPEARHEAD: 'yes'
+        run: . check_tags.sh
+
+      - name: Prepare source
+        run: ./prepare_src.sh
+        if: env.SHOULD_BUILD == 'yes'
+
+      - name: Create release with the source code
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./release.sh
+        if: env.SHOULD_BUILD == 'yes'
+
+      - name: Start the Windows, macOS and Linux builds
+        uses: peter-evans/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697 # v4.0.1
+        with:
+          event-type: publish-stable
+        if: github.event.inputs.dont_dispatch != 'true'

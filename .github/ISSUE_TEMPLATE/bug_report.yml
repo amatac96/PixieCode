@@ -1,0 +1,57 @@
+name: Bug report
+description: Something in Pixie Code does not work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! If the same thing happens in VS Code too, it is probably a VS Code bug: please report it to [microsoft/vscode](https://github.com/microsoft/vscode/issues) as well.
+  - type: input
+    id: version
+    attributes:
+      label: Pixie Code version
+      description: From Help > About.
+      placeholder: 1.143.18063
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Linux
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where is the problem?
+      options:
+        - Pixie (the companion)
+        - Walk Mode
+        - Pixie AI
+        - Servers (SSH)
+        - API tester
+        - Installing or updating
+        - Language (English / Spanish)
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead? Screenshots help a lot.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. See ...

@@ -26,7 +26,7 @@ if [[ "${VSCODE_ARCH}" == "arm64" ]]; then
   export SHOULD_BUILD_REH="no"
   export SHOULD_BUILD_REH_WEB="no"
 
-  if [[ -z $( contains "${APP_NAME_LC}-cli-win32-${VSCODE_ARCH}-${RELEASE_VERSION}.tar.gz" ) ]]; then
+  if [[ "${SHOULD_BUILD_CLI}" != "no" && -z $( contains "${APP_NAME_LC}-cli-win32-${VSCODE_ARCH}-${RELEASE_VERSION}.tar.gz" ) ]]; then
     echo "Building on Windows arm64 because we have no CLI archive"
     export SHOULD_BUILD="yes"
   else
@@ -78,21 +78,21 @@ else
     export SHOULD_BUILD_MSI_NOUP="no"
   fi
 
-  if [[ -z $( contains "${APP_NAME_LC}-reh-win32-${VSCODE_ARCH}-${RELEASE_VERSION}.tar.gz" ) ]]; then
+  if [[ "${SHOULD_BUILD_REH}" != "no" && -z $( contains "${APP_NAME_LC}-reh-win32-${VSCODE_ARCH}-${RELEASE_VERSION}.tar.gz" ) ]]; then
     echo "Building on Windows x64 because we have no REH archive"
     export SHOULD_BUILD="yes"
   else
     export SHOULD_BUILD_REH="no"
   fi
 
-  if [[ -z $( contains "${APP_NAME_LC}-reh-web-win32-${VSCODE_ARCH}-${RELEASE_VERSION}.tar.gz" ) ]]; then
+  if [[ "${SHOULD_BUILD_REH_WEB}" != "no" && -z $( contains "${APP_NAME_LC}-reh-web-win32-${VSCODE_ARCH}-${RELEASE_VERSION}.tar.gz" ) ]]; then
     echo "Building on Windows x64 because we have no REH-web archive"
     export SHOULD_BUILD="yes"
   else
     export SHOULD_BUILD_REH_WEB="no"
   fi
 
-  if [[ -z $( contains "${APP_NAME_LC}-cli-win32-${VSCODE_ARCH}-${RELEASE_VERSION}.tar.gz" ) ]]; then
+  if [[ "${SHOULD_BUILD_CLI}" != "no" && -z $( contains "${APP_NAME_LC}-cli-win32-${VSCODE_ARCH}-${RELEASE_VERSION}.tar.gz" ) ]]; then
     echo "Building on Windows x64 because we have no CLI archive"
     export SHOULD_BUILD="yes"
   else

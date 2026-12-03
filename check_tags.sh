@@ -28,7 +28,12 @@ else
   LATEST_VERSION=$( echo "${GITHUB_RESPONSE}" | jq -c -r '.tag_name' )
   RECHECK_ASSETS="${SHOULD_BUILD}"
 
-  if [[ "${LATEST_VERSION}" =~ ^([0-9]+\.[0-9]+\.[0-5]) ]]; then
+  # Pixie Code: the very first release has nothing to compare with
+  if [[ "${LATEST_VERSION}" == "null" || -z "${LATEST_VERSION}" ]] && [[ "$( echo "${GITHUB_RESPONSE}" | jq -r '.message // empty' )" == "Not Found" ]]; then
+    echo "No release yet, first build"
+    export SHOULD_BUILD="yes"
+    ASSETS="null"
+  elif [[ "${LATEST_VERSION}" =~ ^([0-9]+\.[0-9]+\.[0-5]) ]]; then
     if [[ "${MS_TAG}" != "${BASH_REMATCH[1]}" ]]; then
       echo "New VSCode version, new build"
       export SHOULD_BUILD="yes"

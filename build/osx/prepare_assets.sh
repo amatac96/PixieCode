@@ -54,6 +54,12 @@ if [[ -n "${CERTIFICATE_OSX_P12_DATA}" ]]; then
   rm "${ZIP_FILE}"
 
   cd ..
+else
+  # Pixie Code: without an Apple certificate, sign ad hoc. Apple Silicon refuses to
+  # run an app whose signature no longer matches ("is damaged"); with an ad hoc
+  # signature users get the usual "Open Anyway" in Privacy & Security instead.
+  echo "+ ad hoc signing (no Apple certificate)"
+  codesign --force --deep --sign - "VSCode-darwin-${VSCODE_ARCH}/"*.app
 fi
 
 if [[ "${SHOULD_BUILD_ZIP}" != "no" ]]; then
@@ -63,10 +69,14 @@ if [[ "${SHOULD_BUILD_ZIP}" != "no" ]]; then
   cd ..
 fi
 
-if [[ -n "${CERTIFICATE_OSX_P12_DATA}" && "${SHOULD_BUILD_DMG}" != "no" ]]; then
+if [[ "${SHOULD_BUILD_DMG}" != "no" ]]; then
   echo "Building and moving DMG"
   pushd "VSCode-darwin-${VSCODE_ARCH}"
-  npx create-dmg ./*.app .
+  if [[ -n "${CERTIFICATE_OSX_P12_DATA}" ]]; then
+    npx create-dmg ./*.app .
+  else
+    npx create-dmg --no-code-sign ./*.app .
+  fi
   mv ./*.dmg "../assets/${APP_NAME}.${VSCODE_ARCH}.${RELEASE_VERSION}.dmg"
   popd
 fi

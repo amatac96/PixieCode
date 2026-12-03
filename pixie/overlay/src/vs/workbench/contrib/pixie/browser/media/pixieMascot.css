@@ -248,6 +248,73 @@
 
 /* }}} */
 
+/* {{{ playing: the avatar steps away and Pixie in pixel art plays along the bottom of the editor */
+
+.monaco-workbench .pixie-mascot .pixie-figure {
+	transition: transform 0.2s ease-in, opacity 0.2s ease-in;
+}
+
+.monaco-workbench .pixie-mascot.away .pixie-figure {
+	transform: scale(0.2);
+	opacity: 0;
+	pointer-events: none;
+}
+
+.monaco-workbench .part.editor > .pixie-play {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 12px;
+	height: 200px;
+	z-index: 30;
+	overflow: hidden;
+	pointer-events: none;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.monaco-workbench .pixie-play canvas {
+	position: absolute;
+	bottom: 0;
+	image-rendering: pixelated;
+}
+
+.monaco-workbench .pixie-play .pixie-sprite {
+	filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+}
+
+.monaco-workbench .pixie-play .pixie-puff {
+	position: absolute;
+	width: 70px;
+	height: 70px;
+	border-radius: 50%;
+	background: radial-gradient(circle, rgba(255, 255, 255, 0.6) 0 30%, rgba(255, 255, 255, 0) 70%);
+	animation: pixie-puff 0.45s ease-out forwards;
+}
+
+@keyframes pixie-puff {
+	from { transform: scale(0.3); opacity: 1; }
+	to { transform: scale(1.6); opacity: 0; }
+}
+
+.monaco-workbench .pixie-play .pixie-play-bubble {
+	position: absolute;
+	translate: -50% 0;
+	width: max-content;
+	max-width: 240px;
+	padding: 5px 10px;
+	border-radius: 10px;
+	border: 1px solid var(--vscode-editorWidget-border, var(--vscode-widget-border, transparent));
+	background: var(--vscode-editorWidget-background);
+	color: var(--vscode-editorWidget-foreground);
+	box-shadow: 0 2px 8px var(--vscode-widget-shadow);
+	font-size: 12px;
+	line-height: 17px;
+	animation: pixie-pop 0.18s ease-out;
+}
+
+/* }}} */
+
 .monaco-workbench.monaco-reduce-motion .pixie-mascot *,
 .monaco-workbench.monaco-reduce-motion .pixie-mascot .pixie-figure {
 	animation: none !important;

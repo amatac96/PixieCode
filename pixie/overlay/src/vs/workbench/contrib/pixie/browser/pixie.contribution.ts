@@ -8,6 +8,7 @@
 // Loaded by workbench.common.main.ts (patches/user/pixie-workbench.patch).
 
 import './media/pixie.css';
+import './pixieUpdates.js';
 import { language } from '../../../../base/common/platform.js';
 import { Action2, ISubmenuItem, MenuId, MenuRegistry, registerAction2 } from '../../../../platform/actions/common/actions.js';
 import { ICommandService } from '../../../../platform/commands/common/commands.js';

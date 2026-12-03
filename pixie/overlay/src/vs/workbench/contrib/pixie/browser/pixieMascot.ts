@@ -5,14 +5,16 @@
 
 // Pixie Code: Pixie, the animated companion in the bottom right corner of the editor.
 // She blinks and breathes, wags her tail now and then, falls asleep when you stop
-// typing, hops when you save, says something nice when petted, and shows speech
-// bubbles for Walk Mode (see pixieWalkMode.ts).
+// typing, hops when you save, and shows speech bubbles for Walk Mode (see
+// pixieWalkMode.ts). Click her for a menu of games: she turns into Pixie in pixel
+// art to play (see pixiePlay.ts) and comes back to her corner afterwards.
 
 import './media/pixieMascot.css';
 import { $, addDisposableListener, append, clearNode, EventType } from '../../../../base/browser/dom.js';
 import { mainWindow } from '../../../../base/browser/window.js';
-import { Action } from '../../../../base/common/actions.js';
+import { Action, IAction, Separator } from '../../../../base/common/actions.js';
 import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
+import { ICommandService } from '../../../../platform/commands/common/commands.js';
 import { ConfigurationTarget, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
@@ -20,6 +22,7 @@ import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { IWorkbenchLayoutService, Parts } from '../../../services/layout/browser/layoutService.js';
 import { ITextFileService } from '../../../services/textfile/common/textfiles.js';
 import { pixieText } from '../common/pixieStrings.js';
+import { PixieGame, PixiePlayground } from './pixiePlay.js';
 
 export const PIXIE_MASCOT_SETTING = 'pixie.mascot.enabled';
 
@@ -32,6 +35,9 @@ const CHEER_SETTING = 'pixie.mascot.encouragement';
 const CHEER_MIN_TYPING_MS = 12 * 60 * 1000; // a few kind words every 12 to 25 minutes of active typing
 const CHEER_EXTRA_TYPING_MS = 13 * 60 * 1000;
 const GREETING_STORAGE_KEY = 'pixie.mascot.lastGreeting';
+const TREATS_STORAGE_KEY = 'pixie.mascot.treats';
+const WALK_MODE_MENU_COMMAND = 'pixie.walkMode.menu'; // pixieWalkMode.ts (which imports this file)
+const AI_CHAT_COMMAND = 'pixie.ai.openChat'; // extensions/pixie-ai
 
 export interface IPixieBubbleAction {
 	readonly id: string;
@@ -145,6 +151,8 @@ export class PixieMascot extends Disposable implements IWorkbenchContribution {
 	private readonly mascot = this._register(new MutableDisposable<DisposableStore>());
 
 	private root: HTMLElement | undefined;
+	private playground: PixiePlayground | undefined;
+	private playing = false;
 	private bubble: HTMLElement | undefined;
 	private bubbleDone: ((actionId: string | undefined) => void) | undefined;
 	private bubbleTimer: ReturnType<typeof setTimeout> | undefined;
@@ -159,6 +167,7 @@ export class PixieMascot extends Disposable implements IWorkbenchContribution {
 		@ITextFileService private readonly textFileService: ITextFileService,
 		@IContextMenuService private readonly contextMenuService: IContextMenuService,
 		@IStorageService private readonly storageService: IStorageService,
+		@ICommandService private readonly commandService: ICommandService,
 	) {
 		super();
 
@@ -183,6 +192,7 @@ export class PixieMascot extends Disposable implements IWorkbenchContribution {
 			this.closeBubble(undefined);
 			this.mascot.clear();
 			this.root = undefined;
+			this.playground = undefined;
 			if (activeMascot === this) {
 				activeMascot = undefined;
 			}
@@ -206,31 +216,28 @@ export class PixieMascot extends Disposable implements IWorkbenchContribution {
 
 		activeMascot = this;
 
-		// Petting
-		store.add(addDisposableListener(figure, EventType.CLICK, () => this.pet()));
+		// Games in pixel art
+		const playground = this.playground = new PixiePlayground(container, { giveTreat: () => this.giveTreat() });
+		store.add(toDisposable(() => playground.dispose()));
+
+		// Click (or right click): the menu of games
+		store.add(addDisposableListener(figure, EventType.CLICK, () => this.showMenu(figure)));
 		store.add(addDisposableListener(figure, EventType.KEY_DOWN, e => {
 			if (e.key === 'Enter' || e.key === ' ') {
 				e.preventDefault();
-				this.pet();
+				this.showMenu(figure);
 			}
 		}));
-
-		// Right click: hide
 		store.add(addDisposableListener(figure, EventType.CONTEXT_MENU, e => {
 			e.preventDefault();
-			this.contextMenuService.showContextMenu({
-				getAnchor: () => ({ x: e.clientX, y: e.clientY }),
-				getActions: () => [
-					new Action('pixie.mascot.hide', pixieText('mascot.hide'), undefined, true, () =>
-						this.configurationService.updateValue(PIXIE_MASCOT_SETTING, false, ConfigurationTarget.USER))
-				]
-			});
+			this.showMenu({ x: e.clientX, y: e.clientY });
 		}));
 
 		// Awake while you work, asleep when you stop
 		this.lastActivity = Date.now();
 		const onActivity = () => {
 			this.lastActivity = Date.now();
+			playground.activity();
 			if (root.classList.contains('sleeping')) {
 				root.classList.remove('sleeping');
 			}
@@ -245,7 +252,7 @@ export class PixieMascot extends Disposable implements IWorkbenchContribution {
 
 		const sleepCheck = setInterval(() => {
 			const now = Date.now();
-			if (!this.bubble && now - this.lastActivity > SLEEP_AFTER_MS) {
+			if (!this.bubble && !this.playing && now - this.lastActivity > SLEEP_AFTER_MS) {
 				root.classList.add('sleeping');
 			}
 
@@ -296,6 +303,76 @@ export class PixieMascot extends Disposable implements IWorkbenchContribution {
 			}, 2500);
 			store.add(toDisposable(() => clearTimeout(greetTimer)));
 		}
+	}
+
+	private showMenu(anchor: HTMLElement | { x: number; y: number }): void {
+		const game = (id: PixieGame, label: string): IAction =>
+			new Action(`pixie.mascot.play.${id}`, label, undefined, !this.playing, () => this.play(id));
+
+		this.contextMenuService.showContextMenu({
+			getAnchor: () => anchor,
+			getActions: () => [
+				game('pet', pixieText('mascot.menu.pet')),
+				game('ball', pixieText('mascot.menu.ball')),
+				game('treat', pixieText('mascot.menu.treat')),
+				game('trick', pixieText('mascot.menu.trick')),
+				game('nap', pixieText('mascot.menu.nap')),
+				new Separator(),
+				new Action('pixie.mascot.ai', pixieText('mascot.menu.ai'), undefined, true, () => this.commandService.executeCommand(AI_CHAT_COMMAND)),
+				new Action('pixie.mascot.walk', pixieText('mascot.menu.walk'), undefined, true, () => this.commandService.executeCommand(WALK_MODE_MENU_COMMAND)),
+				new Separator(),
+				new Action('pixie.mascot.hide', pixieText('mascot.hide'), undefined, true, () =>
+					this.configurationService.updateValue(PIXIE_MASCOT_SETTING, false, ConfigurationTarget.USER))
+			]
+		});
+	}
+
+	private async play(game: PixieGame): Promise<void> {
+		const root = this.root;
+		const playground = this.playground;
+		if (!root || !playground || this.playing) {
+			return;
+		}
+
+		// With reduced motion, Pixie stays in her corner
+		if (root.closest('.monaco-reduce-motion')) {
+			if (game === 'treat') {
+				this.giveTreat();
+			}
+			this.pet();
+			return;
+		}
+
+		this.playing = true;
+		this.closeBubble(undefined);
+		root.classList.remove('sleeping');
+		root.classList.add('away');
+		try {
+			await playground.play(game);
+		} finally {
+			this.playing = false;
+			this.lastActivity = Date.now();
+			root.classList.remove('away');
+		}
+		if (this.root === root) {
+			this.cheer();
+		}
+	}
+
+	private giveTreat(): number {
+		const today = new Date().toDateString();
+		let count = 0;
+		try {
+			const saved = JSON.parse(this.storageService.get(TREATS_STORAGE_KEY, StorageScope.APPLICATION, '{}'));
+			if (saved?.day === today && typeof saved.count === 'number') {
+				count = saved.count;
+			}
+		} catch {
+			// start counting again
+		}
+		count++;
+		this.storageService.store(TREATS_STORAGE_KEY, JSON.stringify({ day: today, count }), StorageScope.APPLICATION, StorageTarget.USER);
+		return count;
 	}
 
 	private pet(): void {
