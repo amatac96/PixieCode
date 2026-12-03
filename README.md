@@ -43,14 +43,6 @@ Pixie Code updates itself on Windows and macOS, and you can check any time from 
 - **macOS:** open the app once, then go to **System Settings > Privacy & Security** and click **Open Anyway**.
 - **Linux:** nothing to do. For the AppImage, make it executable first (`chmod +x`).
 
-**Uninstalling.** Use the system's usual uninstall. On Windows it asks whether to delete your settings and extensions too. To remove every trace (install, settings, extensions, caches, shortcuts and registry entries), download [PixieCode-clean-windows.ps1](https://github.com/amatac96/PixieCode/releases/latest/download/PixieCode-clean-windows.ps1) and run it in PowerShell:
-
-```
-powershell -ExecutionPolicy Bypass -File PixieCode-clean-windows.ps1
-```
-
-It lists what it finds and deletes only after you confirm. It never touches Visual Studio Code.
-
 ## Features
 
 <p align="center">
