@@ -76,4 +76,6 @@ The source code is under the [MIT License](LICENSE), like VS Code and VSCodium.
 
 The **Pixie Code** name and the Pixie logos are not covered by the MIT License. You may not use them for a distribution of your own without permission. See [TRADEMARKS.md](TRADEMARKS.md).
 
+Windows releases follow the [code signing policy](CODE_SIGNING.md), which also says what Pixie Code sends over the network.
+
 Visual Studio Code is a trademark of Microsoft Corporation. Pixie Code is not affiliated with or endorsed by Microsoft or the VSCodium project.
