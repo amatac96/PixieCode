@@ -66,7 +66,7 @@ export ARCH
 export OUTPATH=./dist
 export ADD_HOOKS="self-updater.hook:fix-namespaces.hook"
 export UPINFO="gh-releases-zsync|${GITHUB_REPOSITORY%/*}|${repo}|latest|*${ARCH}.AppImage.zsync"
-export ICON="src/${VSCODE_QUALITY}/resources/linux/code.svg"
+export ICON="pixie/overlay/resources/linux/code.svg" # Pixie Code: the icon lives in the overlay
 export DEPLOY_GTK=1
 export DEPLOY_OPENGL=1
 export DEPLOY_VULKAN=1

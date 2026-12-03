@@ -32,10 +32,8 @@ const en = {
 	'host.pick': 'Choose a server',
 	'host.none': 'Add a server first.',
 
-	'tree.empty': 'No servers yet',
 	'tree.setupKey': 'Set up key login to browse files',
 	'tree.keyFailed': 'Key login stopped working: set it up again',
-	'tree.loading': 'Loading...',
 	'tree.error': 'Could not open: {0}',
 	'tree.emptyDir': '(empty folder)',
 
@@ -94,10 +92,8 @@ const es = {
 	'host.pick': 'Elige un servidor',
 	'host.none': 'Añade un servidor primero.',
 
-	'tree.empty': 'Aún no hay servidores',
 	'tree.setupKey': 'Configurar acceso con llave para ver archivos',
 	'tree.keyFailed': 'El acceso con llave dejó de funcionar: configúralo de nuevo',
-	'tree.loading': 'Cargando...',
 	'tree.error': 'No se pudo abrir: {0}',
 	'tree.emptyDir': '(carpeta vacía)',
 

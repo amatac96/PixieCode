@@ -31,7 +31,7 @@ Get the latest version from **[Releases](https://github.com/amatac96/PixieCode/r
 
 | System | Get |
 |---|---|
-| **Windows** 10 and 11 (x64) | `PixieCodeUserSetup-x64-….exe` (installer), or the portable `.zip` (settings and extensions stay in its folder, great for a USB stick) |
+| **Windows** 10 and 11 (x64) | `PixieCodeUserSetup-x64-….exe` (installer), or the portable `.zip`, Windows only (settings and extensions stay in its folder, great for a USB stick) |
 | **macOS** | `PixieCode.arm64.….dmg` (Apple Silicon) or `PixieCode.x64.….dmg` (Intel) |
 | **Linux** (x64) | `.deb` (Debian, Ubuntu), `.rpm` (Fedora, RHEL, openSUSE), AppImage or `.tar.gz` |
 

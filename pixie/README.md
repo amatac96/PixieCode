@@ -77,10 +77,10 @@ Keep this list current. These are the places to check when a VSCodium merge conf
 | `build/windows/prepare_assets.sh` | The .zip gets an empty `data` folder, so it runs in portable mode (settings and extensions inside the folder). |
 | `build/osx/prepare_assets.sh` | Without an Apple certificate: ad hoc signature and an unsigned .dmg. |
 | `release.sh`, `release_notes.md` | Release title and notes for Pixie Code. |
-| `src/stable/resources/linux/` | Pixie icon, keywords and AppStream description. |
+| `src/stable/resources/linux/` | Keywords and AppStream description for Pixie Code (the icons come from the overlay; the AppImage takes its icon from `pixie/overlay/resources/linux/`). |
 | `announcements-extra.json` | Emptied (it held VSCodium's announcements). |
 | `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md` | Rewritten for Pixie Code. |
-| Removed | `docs/`, `icons/` (VSCodium's icon tooling; `pixie/tools/build_branding.py` replaces it), everything Insiders (`src/insider`, `patches/insider`, `upstream/insider.json`, `stores/snapcraft/insider`), `stores/winget`, VSCodium CI helpers (`check_cron_or_pr.sh`, `get_pr.sh`, `upload_sourcemaps.sh`, `justfile`) and VSCodium's disabled patches (`*.patch.no`; `00-update-disable.patch.yet` stays, it is applied when updates are off). When a VSCodium merge reports one of these as "modified upstream, deleted here", delete it again. |
+| Removed | `docs/`, `icons/` (VSCodium's icon tooling; `pixie/tools/build_branding.py` replaces it), everything Insiders (`src/insider`, `patches/insider`, `upstream/insider.json`, `stores/snapcraft/insider`), `stores/winget`, VSCodium CI helpers (`check_cron_or_pr.sh`, `get_pr.sh`, `upload_sourcemaps.sh`, `update_upstream.sh`, `justfile`, `.ecformat_ignore`), VSCodium's font size CSS generator (`font-size/`), `dev/build_docker.sh` and `dev/build.ps1` (`pixie/build-local.sh` builds locally), VSCodium's icons in `src/stable/` (the overlay replaces every one of them) and VSCodium's disabled patches (`*.patch.no`; `00-update-disable.patch.yet` stays, it is applied when updates are off). When a VSCodium merge reports one of these as "modified upstream, deleted here", delete it again. |
 | `LICENSE` | Pixie Code copyright line added. |
 | `README.md` | Replaced. |
 | `.github/`, `FUNDING.json` | Removed. VSCodium's workflows would run on every pull request and use the private repo's Actions minutes. Pixie Code gets its own workflows when the repo goes public. |

@@ -67,7 +67,6 @@ const en = {
 	'setup.pickModel': 'Which Claude model?',
 	'setup.saved': 'Pixie is now using {0}.',
 	'setup.keyMissing': 'Pixie needs an API key first.',
-	'setup.connect': 'Connect',
 	'setup.claudeCodeMissing': 'Claude Code was not found. Install it from claude.com/claude-code, or set "pixie.ai.claudeCode.path".',
 	'setup.removeKeys': 'Pixie AI API keys removed.',
 
@@ -181,7 +180,6 @@ const es = {
 	'setup.pickModel': '¿Qué modelo de Claude?',
 	'setup.saved': 'Pixie ahora usa {0}.',
 	'setup.keyMissing': 'Pixie necesita primero una clave API.',
-	'setup.connect': 'Conectar',
 	'setup.claudeCodeMissing': 'No encontré Claude Code. Instálalo desde claude.com/claude-code o configura "pixie.ai.claudeCode.path".',
 	'setup.removeKeys': 'Claves API de Pixie AI eliminadas.',
 
