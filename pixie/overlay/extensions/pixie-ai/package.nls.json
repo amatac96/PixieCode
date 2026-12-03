@@ -30,7 +30,7 @@
 	"walkthrough.language.title": "English or Spanish",
 	"walkthrough.language.description": "Pixie Code speaks English and Spanish. You can also change it later from the gear menu > Language.\n[Choose a language](command:pixie.selectDisplayLanguage)",
 	"walkthrough.mascot.title": "Say hi to Pixie",
-	"walkthrough.mascot.description": "Pixie sits in the corner of the editor: she naps when you stop typing and cheers when you save. Click her to pet her. Not for you? Hide her from the gear menu > Pixie.\n[Show or hide Pixie](command:pixie.toggleMascot)",
+	"walkthrough.mascot.description": "Pixie sits in the corner of the editor: she naps when you stop typing and cheers when you save. Click her to play: throw the ball, give her a treat, ask for a trick or let her nap. Not for you? Hide her from the gear menu > Pixie.\n[Show or hide Pixie](command:pixie.toggleMascot)",
 	"walkthrough.walk.title": "Take care of yourself with Walk Mode",
 	"walkthrough.walk.description": "Friendly reminders to drink water and take breaks, plus your own timers.\n[Turn Walk Mode on or off](command:pixie.toggleWalkMode)",
 	"walkthrough.ai.title": "Code with Pixie AI",

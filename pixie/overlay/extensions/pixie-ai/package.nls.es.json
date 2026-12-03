@@ -30,7 +30,7 @@
 	"walkthrough.language.title": "Inglés o español",
 	"walkthrough.language.description": "Pixie Code habla inglés y español. También puedes cambiarlo luego desde el engrane > Idioma.\n[Elegir idioma](command:pixie.selectDisplayLanguage)",
 	"walkthrough.mascot.title": "Saluda a Pixie",
-	"walkthrough.mascot.description": "Pixie se sienta en la esquina del editor: se duerme cuando dejas de escribir y se alegra cuando guardas. Haz clic para acariciarla. ¿No es para ti? Ocúltala desde el engrane > Pixie.\n[Mostrar u ocultar a Pixie](command:pixie.toggleMascot)",
+	"walkthrough.mascot.description": "Pixie se sienta en la esquina del editor: se duerme cuando dejas de escribir y se alegra cuando guardas. Haz clic en ella para jugar: lánzale la pelota, dale un premio, pídele un truco o déjala dormir la siesta. ¿No es para ti? Ocúltala desde el engrane > Pixie.\n[Mostrar u ocultar a Pixie](command:pixie.toggleMascot)",
 	"walkthrough.walk.title": "Cuídate con el modo paseo",
 	"walkthrough.walk.description": "Recordatorios amables para beber agua y tomar descansos, y tus propios temporizadores.\n[Activar o desactivar el modo paseo](command:pixie.toggleWalkMode)",
 	"walkthrough.ai.title": "Programa con Pixie AI",
