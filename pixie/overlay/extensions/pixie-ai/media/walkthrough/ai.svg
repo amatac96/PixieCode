@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260">
+  <rect width="400" height="260" rx="16" fill="#1E1E1E"/>
+  <g font-family="Segoe UI, sans-serif" font-size="14">
+    <rect x="40" y="36" width="240" height="40" rx="10" fill="#3C3C3C"/>
+    <text x="56" y="61" fill="#FFFFFF">Why does this test fail?</text>
+    <rect x="120" y="92" width="240" height="72" rx="10" fill="#2A1B4A" stroke="#F472B6"/>
+    <text x="136" y="118" fill="#EDE7F6">The loop stops one item early.</text>
+    <text x="136" y="140" fill="#EDE7F6">I can fix it in utils.ts.</text>
+    <rect x="120" y="178" width="240" height="44" rx="10" fill="#252526" stroke="#0E639C"/>
+    <text x="136" y="205" fill="#CCCCCC">Edit utils.ts</text>
+    <rect x="262" y="188" width="84" height="24" rx="4" fill="#0E639C"/><text x="286" y="205" fill="#FFFFFF" font-size="13">Allow</text>
+  </g>
+</svg>

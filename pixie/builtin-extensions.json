@@ -14,5 +14,23 @@
       },
       "publisherDisplayName": "vscode-icons-team"
     }
+  },
+  {
+    "name": "MS-CEINTL.vscode-language-pack-es",
+    "version": "1.131.0",
+    "sha256": "f08326d86e11ae4a6486b3217aa27eaaecf8f4bdd2597ac1fb450f9d346bebda",
+    "repo": "https://github.com/microsoft/vscode-loc",
+    "download": "https://open-vsx.org/api/MS-CEINTL/vscode-language-pack-es/1.131.0/file/MS-CEINTL.vscode-language-pack-es-1.131.0.vsix",
+    "rebrandTranslations": true,
+    "metadata": {
+      "id": "47e020a1-33db-4cc0-a1b4-42f97781749a",
+      "publisherId": {
+        "publisherId": "0b0882c3-aee3-4d7c-b5f9-872f9be0a115",
+        "publisherName": "MS-CEINTL",
+        "displayName": "MS-CEINTL",
+        "flags": ""
+      },
+      "publisherDisplayName": "MS-CEINTL"
+    }
   }
 ]

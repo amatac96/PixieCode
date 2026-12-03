@@ -3,10 +3,11 @@
 # Quick local build of Pixie Code, to try it on this machine.
 #
 # Builds only the desktop app: no CLI (needs Rust), no remote server,
-# no installers. Run from the repository root in Git Bash:
+# installers only with -p. Run from the repository root in Git Bash:
 #
 #   ./pixie/build-local.sh        first build (downloads the VS Code source)
 #   ./pixie/build-local.sh -s     rebuild, reusing the downloaded source
+#   ./pixie/build-local.sh -s -p  also build the Windows installers (assets/)
 #
 # The app ends up in VSCode-<platform>-<arch>/ (on Windows: "Pixie Code.exe").
 
@@ -18,6 +19,12 @@ export SHOULD_BUILD_CLI="no"
 export SHOULD_BUILD_REH="no"
 export SHOULD_BUILD_REH_WEB="no"
 export DISABLE_UPDATE="yes"
+
+# With -p, build the Inno Setup installers (user and system) only: the .zip needs
+# 7-Zip and the .msi needs WiX, which a local Windows setup usually lacks.
+export SHOULD_BUILD_ZIP="${SHOULD_BUILD_ZIP:-no}"
+export SHOULD_BUILD_MSI="${SHOULD_BUILD_MSI:-no}"
+export SHOULD_BUILD_MSI_NOUP="${SHOULD_BUILD_MSI_NOUP:-no}"
 
 # jq installed with winget is not on PATH until the shell restarts.
 if ! command -v jq &> /dev/null && [[ -n "${LOCALAPPDATA}" ]]; then

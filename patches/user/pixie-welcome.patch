@@ -1,0 +1,43 @@
+diff --git a/src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.ts b/src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.ts
+--- a/src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.ts
++++ b/src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.ts
+@@ -28,6 +28,8 @@
+ import { URI } from '../../../../base/common/uri.js';
+ import { generateUuid } from '../../../../base/common/uuid.js';
+ import './media/gettingStarted.css';
++import './media/pixieWatermark.css'; // Pixie Code
++import { pixieText } from '../../pixie/common/pixieStrings.js'; // Pixie Code
+ import { ILanguageService } from '../../../../editor/common/languages/language.js';
+ import { IMarkdownRendererService } from '../../../../platform/markdown/browser/markdownRenderer.js';
+ import { localize } from '../../../../nls.js';
+@@ -933,7 +935,7 @@
+ 
+ 		const header = $('.header', {},
+ 			$('h1.product-name.caption', {}, this.productService.nameLong),
+-			$('p.subtitle.description', {}, localize({ key: 'gettingStarted.editingEvolved', comment: ['Shown as subtitle on the Welcome page.'] }, "Editing evolved"))
++			$('p.subtitle.description', {}, pixieText('welcome.slogan') /* Pixie Code */)
+ 		);
+ 
+ 		const leftColumn = $('.categories-column.categories-column-left', {},);
+@@ -1176,10 +1178,10 @@
+ 		if (this.announcementList) { this.announcementList.dispose(); }
+ 
+ 		const announcementList = this.announcementList = new GettingStartedIndexList({
+-			title: localize('announcements', "Pixie Code Announcements"),
++			title: pixieText('welcome.announcements') /* Pixie Code */,
+ 			klass: 'announcements',
+ 			limit: 5,
+-			empty: $('.empty-recent', {}, localize('noAnnouncements', "There are no current announcements.")),
++			empty: $('.empty-recent', {}, pixieText('welcome.noAnnouncements') /* Pixie Code */),
+ 			renderElement: renderAnnouncement,
+ 			contextService: this.contextService
+ 		});
+@@ -1188,7 +1190,7 @@
+ 			const showExtras = this.configurationService.getValue<boolean>('workbench.welcomePage.extraAnnouncements');
+ 
+ 			if (showExtras) {
+-				const branch = this.productService.quality === 'insider' ? 'insider' : 'master';
++				const branch = this.productService.quality === 'insider' ? 'insider' : 'main'; // Pixie Code: our default branch
+ 				await fetch(`https://raw.githubusercontent.com/amatac96/PixieCode/${branch}/announcements-extra.json`)
+ 					.then(async res => {
+ 						if (res.ok) {

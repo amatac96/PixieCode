@@ -1,0 +1,33 @@
+diff --git a/src/vs/platform/languagePacks/node/languagePacks.ts b/src/vs/platform/languagePacks/node/languagePacks.ts
+index 9527de9f..f0cebab2 100644
+--- a/src/vs/platform/languagePacks/node/languagePacks.ts
++++ b/src/vs/platform/languagePacks/node/languagePacks.ts
+@@ -31,6 +31,8 @@ interface ILanguagePack {
+ 
+ export class NativeLanguagePackService extends LanguagePackBaseService {
+ 	private readonly cache: LanguagePacksCache;
++	// Pixie Code: also register language packs bundled with the app (built-in extensions)
++	private readonly builtInLanguagePacks: Promise<unknown>;
+ 
+ 	constructor(
+ 		@IExtensionManagementService private readonly extensionManagementService: IExtensionManagementService,
+@@ -48,9 +50,11 @@ export class NativeLanguagePackService extends LanguagePackBaseService {
+ 				return this.postUninstallExtension(extension);
+ 			}
+ 		});
++		this.builtInLanguagePacks = this.update().catch(error => this.logService.error(error));
+ 	}
+ 
+ 	async getBuiltInExtensionTranslationsUri(id: string, language: string): Promise<URI | undefined> {
++		await this.builtInLanguagePacks;
+ 		const packs = await this.cache.getLanguagePacks();
+ 		const pack = packs[language];
+ 		if (!pack) {
+@@ -63,6 +67,7 @@ export class NativeLanguagePackService extends LanguagePackBaseService {
+ 	}
+ 
+ 	async getInstalledLanguages(): Promise<Array<ILanguagePackItem>> {
++		await this.builtInLanguagePacks;
+ 		const languagePacks = await this.cache.getLanguagePacks();
+ 		const languages: ILanguagePackItem[] = Object.keys(languagePacks).map(locale => {
+ 			const languagePack = languagePacks[locale];

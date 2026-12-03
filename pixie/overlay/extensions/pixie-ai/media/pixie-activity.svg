@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Pixie: head with top knot and bow, long hair at the sides -->
+  <path d="M12 5.2c3.7 0 6.2 2.7 6 6.4-.2 3.6-2.8 6.4-6 6.4s-5.8-2.8-6-6.4C5.8 7.9 8.3 5.2 12 5.2Z"/>
+  <path d="M6.6 9.2C5 11.5 5 15.2 6.4 18M17.4 9.2c1.6 2.3 1.6 6 .2 8.8"/>
+  <path d="M12 5.4 9.4 3.2c-.9-.6-2 .1-1.6 1.1.4.9 2.4 1.2 4.2 1.1Zm0 0 2.6-2.2c.9-.6 2 .1 1.6 1.1-.4.9-2.4 1.2-4.2 1.1Z"/>
+  <circle cx="9.7" cy="11.2" r=".9" fill="#000" stroke="none"/>
+  <circle cx="14.3" cy="11.2" r=".9" fill="#000" stroke="none"/>
+  <path d="M11 13.6h2l-1 .9Z" fill="#000"/>
+  <path d="M10.4 15.4c.9.6 2.3.6 3.2 0"/>
+</svg>

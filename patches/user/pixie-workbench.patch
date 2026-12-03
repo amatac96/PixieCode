@@ -1,0 +1,11 @@
+diff --git a/src/vs/workbench/workbench.common.main.ts b/src/vs/workbench/workbench.common.main.ts
+--- a/src/vs/workbench/workbench.common.main.ts
++++ b/src/vs/workbench/workbench.common.main.ts
+@@ -480,4 +480,7 @@
+ // Opener
+ import './contrib/opener/browser/opener.contribution.js';
+ 
++// Pixie Code: mascot, Walk Mode, language menu
++import './contrib/pixie/browser/pixie.contribution.js';
++
+ //#endregion

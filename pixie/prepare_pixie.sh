@@ -15,8 +15,42 @@ echo "Applying Pixie Code branding"
 # {{{ product.json: names, ids, Open VSX, update server
 jsonTmp=$( jq -s '.[0] * .[1]' product.json "${PIXIE_DIR}/product.json" )
 
-# extensions bundled with Pixie Code, downloaded from their GitHub releases at build time
-jsonTmp=$( jq --slurpfile pixie "${PIXIE_DIR}/builtin-extensions.json" '.builtInExtensions += $pixie[0]' <<< "${jsonTmp}" )
+# extensions bundled with Pixie Code. Most come from their GitHub release at
+# build time; an entry with "download" is fetched from that URL here (Open VSX)
+# and handed to the build as a local VSIX. The build checks every "sha256".
+pixieExtensions=$( jq -c '.' "${PIXIE_DIR}/builtin-extensions.json" | tr -d '\r' )
+pixieExtensionsCount=$( jq 'length' <<< "${pixieExtensions}" | tr -d '\r' )
+mkdir -p .build/pixie
+
+for (( i=0; i<pixieExtensionsCount; i++ )); do
+  url=$( jq -r --argjson i "${i}" '.[$i].download // empty' <<< "${pixieExtensions}" | tr -d '\r' )
+
+  if [[ -n "${url}" ]]; then
+    vsix=".build/pixie/$( jq -r --argjson i "${i}" '.[$i].name + "-" + .[$i].version' <<< "${pixieExtensions}" | tr -d '\r' ).vsix"
+
+    if [[ ! -f "${vsix}" ]]; then
+      echo "Downloading ${url}"
+      curl -sSfL --retry 3 -o "${vsix}" "${url}"
+    fi
+
+    # language packs: put the Pixie Code name in the translations
+    if [[ "$( jq -r --argjson i "${i}" '.[$i].rebrandTranslations // false' <<< "${pixieExtensions}" | tr -d '\r' )" == "true" ]]; then
+      expected=$( jq -r --argjson i "${i}" '.[$i].sha256' <<< "${pixieExtensions}" | tr -d '\r' )
+      rebranded="${vsix%.vsix}.pixie.vsix"
+      sha=$( "${PYTHON:-python3}" "${PIXIE_DIR}/tools/rebrand_language_pack.py" "${vsix}" "${expected}" "${rebranded}" | tr -d '\r' )
+      if [[ -z "${sha}" ]]; then
+        echo "Could not rebrand ${vsix}" && exit 1
+      fi
+      pixieExtensions=$( jq -c --argjson i "${i}" --arg sha "${sha}" '.[$i].sha256 = $sha | del(.[$i].rebrandTranslations)' <<< "${pixieExtensions}" | tr -d '\r' )
+      vsix="${rebranded}"
+    fi
+
+    pixieExtensions=$( jq -c --argjson i "${i}" --arg vsix "${vsix}" '.[$i].vsix = $vsix | del(.[$i].download)' <<< "${pixieExtensions}" | tr -d '\r' )
+  fi
+done
+
+jsonTmp=$( jq --argjson pixie "${pixieExtensions}" '.builtInExtensions += $pixie' <<< "${jsonTmp}" )
+unset pixieExtensions pixieExtensionsCount url vsix expected rebranded sha
 
 if [[ "${DISABLE_UPDATE}" == "yes" ]]; then
   jsonTmp=$( jq 'del(.updateUrl, .downloadUrl)' <<< "${jsonTmp}" )
