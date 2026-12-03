@@ -25,4 +25,6 @@ Beta builds may not be code signed yet, so your system can warn you the first ti
 - **macOS:** open the app once, then go to **System Settings > Privacy & Security** and click **Open Anyway**.
 - **Linux:** nothing to do. For the AppImage, make it executable first (`chmod +x`).
 
+**Removing Pixie Code completely on Windows:** [PixieCode-clean-windows.ps1](https://github.com/@@ASSETS_REPOSITORY@@/releases/download/@@VERSION@@@@QUALITY@@/PixieCode-clean-windows.ps1) removes the install, settings, extensions and registry entries, after asking. It never touches Visual Studio Code.
+
 Found a bug or have an idea? [Open an issue](https://github.com/@@ASSETS_REPOSITORY@@/issues) or write to **amatacx** on Discord.

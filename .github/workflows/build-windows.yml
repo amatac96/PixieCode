@@ -214,6 +214,11 @@ jobs:
           output-artifact-directory: assets/
         if: env.SHOULD_BUILD == 'yes' && vars.SIGNPATH_ENABLED == 'yes'
 
+      - name: Add the cleanup script
+        # same name in every release, so releases/latest/download/PixieCode-clean-windows.ps1 always works
+        run: cp pixie/tools/clean-windows.ps1 assets/PixieCode-clean-windows.ps1
+        if: env.SHOULD_BUILD == 'yes'
+
       - name: Prepare checksums
         run: ./prepare_checksums.sh
         if: env.SHOULD_BUILD == 'yes'
