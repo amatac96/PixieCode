@@ -70,7 +70,7 @@
         { "command": "pixie.servers.connect", "when": "view == pixie.servers.list && viewItem =~ /^host/", "group": "inline@1" },
         { "command": "pixie.servers.uploadHere", "when": "view == pixie.servers.list && viewItem =~ /^host/", "group": "inline@2" },
         { "command": "pixie.servers.connect", "when": "view == pixie.servers.list && viewItem =~ /^host/", "group": "1_connect@1" },
-        { "command": "pixie.servers.setupKey", "when": "view == pixie.servers.list && viewItem == host.password", "group": "1_connect@2" },
+        { "command": "pixie.servers.setupKey", "when": "view == pixie.servers.list && viewItem =~ /^host/", "group": "1_connect@2" },
         { "command": "pixie.servers.uploadHere", "when": "view == pixie.servers.list && viewItem =~ /^host/", "group": "2_files@1" },
         { "command": "pixie.servers.newFolder", "when": "view == pixie.servers.list && viewItem == host.key", "group": "2_files@2" },
         { "command": "pixie.servers.edit", "when": "view == pixie.servers.list && viewItem =~ /^host/", "group": "3_manage@1" },

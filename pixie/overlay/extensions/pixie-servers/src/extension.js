@@ -129,14 +129,30 @@ class ServersTree {
 		}
 
 		if (node.kind === 'host') {
-			if (node.host.auth !== 'key') {
-				return [{ kind: 'info', label: t('tree.setupKey'), icon: 'key', command: { command: 'pixie.servers.setupKey', title: '', arguments: [{ kind: 'host', host: node.host }] } }];
+			const setupKey = /** @param {string} label */ label => /** @type {Node[]} */([{ kind: 'info', label, icon: 'key', command: { command: 'pixie.servers.setupKey', title: '', arguments: [{ kind: 'host', host: node.host }] } }]);
+			let host = node.host;
+			if (host.auth !== 'key') {
+				// The key may already work (installed by hand, or the setup finished
+				// without the "Done" click): then switch the server to key login
+				const keyHost = /** @type {Host} */ ({ ...host, auth: 'key' });
+				try {
+					await ssh.run(keyHost, 'true');
+				} catch {
+					return setupKey(t('tree.setupKey'));
+				}
+				await setHosts(this.context, getHosts(this.context).map(h => h.id === host.id ? keyHost : h));
+				host = keyHost;
+				setTimeout(() => this.refresh(), 0); // redraw the server with its key icon
 			}
 			try {
-				const start = node.host.remoteDir || this.homes.get(node.host.id) || await ssh.home(node.host);
-				this.homes.set(node.host.id, start);
-				return await this.listDir(node.host, start);
+				const start = host.remoteDir || this.homes.get(host.id) || await ssh.home(host);
+				this.homes.set(host.id, start);
+				return await this.listDir(host, start);
 			} catch (error) {
+				// The key stopped working (removed from the server, new key...): set it up again
+				if (/permission denied/i.test(errorText(error))) {
+					return setupKey(t('tree.keyFailed'));
+				}
 				return [{ kind: 'info', label: t('tree.error', errorText(error)), icon: 'error' }];
 			}
 		}
@@ -374,21 +390,38 @@ function activate(context) {
 		});
 		terminal.show();
 
-		const done = t('key.done');
-		if (await vscode.window.showInformationMessage(t('key.info', host.label), done) !== done) {
-			return;
-		}
-
 		const keyHost = /** @type {Host} */ ({ ...host, auth: 'key', identityFile: host.identityFile || (keyFile === path.join(os.homedir(), '.ssh', 'id_ed25519') ? undefined : keyFile) });
-		try {
-			await ssh.run(keyHost, 'true');
-		} catch {
-			vscode.window.showWarningMessage(t('key.notInstalled'));
-			return;
+		let finished = false;
+		/** @param {boolean} warn say so when the key does not work yet */
+		const check = async warn => {
+			if (finished) { return; }
+			try {
+				await ssh.run(keyHost, 'true');
+			} catch {
+				if (warn) { vscode.window.showWarningMessage(t('key.notInstalled')); }
+				return;
+			}
+			finished = true;
+			closed.dispose();
+			await setHosts(context, getHosts(context).map(h => h.id === host.id ? keyHost : h));
+			tree.homes.delete(host.id);
+			tree.refresh();
+			vscode.window.showInformationMessage(t('key.installed', host.label));
+		};
+
+		// The terminal closes by itself once the key is installed: check then, no click needed
+		const closed = vscode.window.onDidCloseTerminal(closedTerminal => {
+			if (closedTerminal === terminal) {
+				closed.dispose();
+				check(closedTerminal.exitStatus?.code === 0);
+			}
+		});
+		context.subscriptions.push(closed);
+
+		const done = t('key.done');
+		if (await vscode.window.showInformationMessage(t('key.info', host.label), done) === done) {
+			await check(true);
 		}
-		await setHosts(context, getHosts(context).map(h => h.id === host.id ? keyHost : h));
-		tree.refresh();
-		vscode.window.showInformationMessage(t('key.installed', host.label));
 	});
 
 	command('pixie.servers.openFile', async (/** @type {Node} */ node) => {
