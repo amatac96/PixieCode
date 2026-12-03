@@ -254,18 +254,31 @@ registerAction2(class extends Action2 {
 	}
 });
 
-// Pixie AI lives in its own built-in extension (extensions/pixie-ai)
-MenuRegistry.appendMenuItem(MenuId.for('PixieSubMenu'), {
-	command: { id: 'pixie.ai.openChat', title: pixieText('command.openAI') },
-	group: '3_ai',
-	order: 1
-});
-
 MenuRegistry.appendMenuItem(MenuId.GlobalActivity, {
 	title: pixieText('menu.pixie'),
 	submenu: MenuId.for('PixieSubMenu'),
 	group: '2_configuration',
 	order: 9
+} satisfies ISubmenuItem);
+
+// Gear menu > Pixie AI. Its commands live in the built-in extension extensions/pixie-ai.
+const PixieAISubMenu = MenuId.for('PixieAISubMenu');
+const aiItems: [string, Parameters<typeof pixieText>[0], string, number][] = [
+	['pixie.ai.openChat', 'ai.menu.open', '1_chat', 1],
+	['pixie.ai.newChat', 'ai.menu.new', '1_chat', 2],
+	['pixie.ai.connect', 'ai.menu.connect', '2_setup', 1],
+	['pixie.ai.permissions', 'ai.menu.permissions', '2_setup', 2],
+	['pixie.ai.settings', 'ai.menu.settings', '3_settings', 1],
+];
+for (const [id, title, group, order] of aiItems) {
+	MenuRegistry.appendMenuItem(PixieAISubMenu, { command: { id, title: pixieText(title) }, group, order });
+}
+
+MenuRegistry.appendMenuItem(MenuId.GlobalActivity, {
+	title: pixieText('menu.ai'),
+	submenu: PixieAISubMenu,
+	group: '2_configuration',
+	order: 10
 } satisfies ISubmenuItem);
 
 // }}}

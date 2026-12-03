@@ -289,6 +289,8 @@ function activate(context) {
 				provider.post({ type: 'state', ...provider.state() });
 			}
 		}),
+		vscode.commands.registerCommand('pixie.ai.permissions', () => choosePermissions()),
+		vscode.commands.registerCommand('pixie.ai.settings', () => vscode.commands.executeCommand('workbench.action.openSettings', 'pixie.ai')),
 		vscode.commands.registerCommand('pixie.ai.removeKeys', async () => {
 			await context.secrets.delete('pixie.ai.anthropicKey');
 			await context.secrets.delete('pixie.ai.openaiKey');
@@ -310,5 +312,49 @@ function activate(context) {
 }
 
 function deactivate() { }
+
+/**
+ * What Pixie may do without asking. Claude Code has its own permission modes; the
+ * other providers use Pixie's approvals (autoApproveEdits / autoApproveCommands).
+ */
+async function choosePermissions() {
+	const config = vscode.workspace.getConfiguration('pixie.ai');
+	const provider = String(config.get('provider') || '');
+	const current = ` $(check) ${t('perm.current')}`;
+
+	if (provider === 'claudeCode') {
+		const mode = String(config.get('claudeCode.permissionMode') || 'acceptEdits');
+		const modes = /** @type {const} */ (['acceptEdits', 'auto', 'plan', 'manual', 'bypassPermissions']);
+		const picked = await vscode.window.showQuickPick(modes.map(id => ({
+			id,
+			label: (id === 'bypassPermissions' ? '$(warning) ' : '') + t(`perm.cc.${id}`) + (id === mode ? current : ''),
+			detail: t(`perm.cc.${id}Detail`)
+		})), { placeHolder: `${t('perm.title')} (Claude Code)` });
+		if (!picked || picked.id === mode) { return; }
+		if (picked.id === 'bypassPermissions' && await vscode.window.showWarningMessage(t('perm.confirm'), { modal: true }, t('perm.confirmButton')) !== t('perm.confirmButton')) {
+			return;
+		}
+		await config.update('claudeCode.permissionMode', picked.id, vscode.ConfigurationTarget.Global);
+		vscode.window.setStatusBarMessage(t('perm.saved', t(`perm.cc.${picked.id}`)), 4000);
+		return;
+	}
+
+	const edits = config.get('autoApproveEdits') === true;
+	const commands = config.get('autoApproveCommands') === true;
+	const level = commands ? 'all' : edits ? 'edits' : 'ask';
+	const levels = /** @type {const} */ (['ask', 'edits', 'all']);
+	const picked = await vscode.window.showQuickPick(levels.map(id => ({
+		id,
+		label: (id === 'all' ? '$(warning) ' : '') + t(`perm.${id}`) + (id === level ? current : ''),
+		detail: t(`perm.${id}Detail`)
+	})), { placeHolder: t('perm.title') });
+	if (!picked || picked.id === level) { return; }
+	if (picked.id === 'all' && await vscode.window.showWarningMessage(t('perm.confirm'), { modal: true }, t('perm.confirmButton')) !== t('perm.confirmButton')) {
+		return;
+	}
+	await config.update('autoApproveEdits', picked.id !== 'ask', vscode.ConfigurationTarget.Global);
+	await config.update('autoApproveCommands', picked.id === 'all', vscode.ConfigurationTarget.Global);
+	vscode.window.setStatusBarMessage(t('perm.saved', t(`perm.${picked.id}`)), 4000);
+}
 
 module.exports = { activate, deactivate };

@@ -207,6 +207,9 @@ class ChatSession {
 			case 'login':
 				await vscode.commands.executeCommand('pixie.ai.connect');
 				return true;
+			case 'permissions':
+				await vscode.commands.executeCommand('pixie.ai.permissions');
+				return true;
 			case 'settings':
 				await vscode.commands.executeCommand('workbench.action.openSettings', 'pixie.ai');
 				return true;

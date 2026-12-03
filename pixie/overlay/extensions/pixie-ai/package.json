@@ -71,6 +71,18 @@
         "icon": "$(plug)"
       },
       {
+        "command": "pixie.ai.permissions",
+        "title": "%command.permissions%",
+        "category": "Pixie AI",
+        "icon": "$(shield)"
+      },
+      {
+        "command": "pixie.ai.settings",
+        "title": "%command.settings%",
+        "category": "Pixie AI",
+        "icon": "$(settings-gear)"
+      },
+      {
         "command": "pixie.ai.removeKeys",
         "title": "%command.removeKeys%",
         "category": "Pixie AI"

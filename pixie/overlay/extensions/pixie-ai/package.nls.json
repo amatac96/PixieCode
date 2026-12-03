@@ -7,6 +7,8 @@
 	"command.openChat": "Open Chat",
 	"command.newChat": "New Chat",
 	"command.connect": "Connect to an AI...",
+	"command.permissions": "Permissions...",
+	"command.settings": "Settings",
 	"command.removeKeys": "Remove Saved API Keys",
 	"command.explain": "Explain This Code",
 	"command.improve": "Improve This Code",

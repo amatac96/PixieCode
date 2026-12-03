@@ -22,6 +22,12 @@ const en = {
 
 	// Gear menu and commands
 	'menu.pixie': 'Pixie',
+	'menu.ai': 'Pixie AI',
+	'ai.menu.open': 'Open Pixie AI',
+	'ai.menu.new': 'New Chat',
+	'ai.menu.connect': 'Connect to an AI...',
+	'ai.menu.permissions': 'Permissions...',
+	'ai.menu.settings': 'Pixie AI Settings',
 	'command.category': 'Pixie',
 	'command.toggleMascot': 'Show Pixie',
 	'command.toggleWalkMode': 'Walk Mode',
@@ -129,6 +135,12 @@ const es: Partial<Record<PixieStringKey, string>> = {
 	'language.current': 'actual',
 
 	'menu.pixie': 'Pixie',
+	'menu.ai': 'Pixie AI',
+	'ai.menu.open': 'Abrir Pixie AI',
+	'ai.menu.new': 'Nuevo chat',
+	'ai.menu.connect': 'Conectar a una IA...',
+	'ai.menu.permissions': 'Permisos...',
+	'ai.menu.settings': 'Ajustes de Pixie AI',
 	'command.category': 'Pixie',
 	'command.toggleMascot': 'Mostrar a Pixie',
 	'command.toggleWalkMode': 'Modo paseo',

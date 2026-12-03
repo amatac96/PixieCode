@@ -2,7 +2,7 @@
 	"displayName": "Pixie API",
 	"description": "Test APIs without leaving the editor. Requests are files in your project (api/), so they live in git with your code.",
 	"untrusted": "In Restricted Mode you can view requests but not send them.",
-	"container": "API",
+	"container": "Test API",
 	"view.requests": "Requests",
 	"editor.displayName": "Pixie API Request",
 	"welcome": "Test your APIs here. Requests are saved as files in the api/ folder of your project, so they go to git with your code.\n[New Request](command:pixie.api.newRequest)\nUse environments (dev, production...) for values like {{baseUrl}}.\n[New Environment](command:pixie.api.newEnvironment)",

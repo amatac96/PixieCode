@@ -2,7 +2,7 @@
 	"displayName": "Pixie API",
 	"description": "Prueba APIs sin salir del editor. Las peticiones son archivos de tu proyecto (api/), así que van a git con tu código.",
 	"untrusted": "En el modo restringido puedes ver las peticiones pero no enviarlas.",
-	"container": "API",
+	"container": "Probar API",
 	"view.requests": "Peticiones",
 	"editor.displayName": "Petición de Pixie API",
 	"welcome": "Prueba tus APIs aquí. Las peticiones se guardan como archivos en la carpeta api/ de tu proyecto, así que van a git con tu código.\n[Nueva petición](command:pixie.api.newRequest)\nUsa entornos (dev, producción...) para valores como {{baseUrl}}.\n[Nuevo entorno](command:pixie.api.newEnvironment)",
