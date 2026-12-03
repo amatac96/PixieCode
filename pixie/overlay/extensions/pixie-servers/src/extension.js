@@ -433,7 +433,20 @@ function activate(context) {
 	command('pixie.servers.uploadHere', async (/** @type {Node} */ node) => {
 		const host = await hostFrom(context, node);
 		if (!host) { return; }
-		const files = await vscode.window.showOpenDialog({ canSelectFiles: true, canSelectFolders: true, canSelectMany: true, openLabel: t('transfer.pickFiles') });
+		// Windows and Linux dialogs can't pick files and folders at once (they only
+		// show folders), so ask first. macOS can do both in one dialog.
+		let folders = true;
+		let pickFiles = true;
+		if (process.platform !== 'darwin') {
+			const kind = await vscode.window.showQuickPick([
+				{ label: `$(file) ${t('transfer.kindFiles')}`, folder: false },
+				{ label: `$(folder) ${t('transfer.kindFolder')}`, folder: true }
+			], { placeHolder: t('transfer.pickKind') });
+			if (!kind) { return; }
+			folders = kind.folder;
+			pickFiles = !kind.folder;
+		}
+		const files = await vscode.window.showOpenDialog({ canSelectFiles: pickFiles, canSelectFolders: folders, canSelectMany: true, openLabel: t('transfer.pickFiles') });
 		if (!files?.length) { return; }
 		const dir = node?.kind === 'dir' ? node.path : (host.remoteDir || tree.homes.get(host.id) || '~');
 		await uploadTo(host, files, dir);

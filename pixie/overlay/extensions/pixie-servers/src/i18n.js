@@ -52,7 +52,10 @@ const en = {
 	'transfer.failed': 'Transfer failed: {0}',
 	'transfer.pickTarget': 'Where to save the download',
 	'transfer.remoteDir': 'Folder on the server to upload into',
-	'transfer.pickFiles': 'Choose files or folders to upload',
+	'transfer.pickFiles': 'Upload',
+	'transfer.pickKind': 'What do you want to upload?',
+	'transfer.kindFiles': 'Files',
+	'transfer.kindFolder': 'A folder',
 	'transfer.terminal': 'Transfer: {0}',
 	'transfer.password': 'Type the password of "{0}" in the terminal to finish the transfer.',
 
@@ -110,7 +113,10 @@ const es = {
 	'transfer.failed': 'Falló la transferencia: {0}',
 	'transfer.pickTarget': 'Dónde guardar la descarga',
 	'transfer.remoteDir': 'Carpeta del servidor donde subir',
-	'transfer.pickFiles': 'Elige archivos o carpetas para subir',
+	'transfer.pickFiles': 'Subir',
+	'transfer.pickKind': '¿Qué quieres subir?',
+	'transfer.kindFiles': 'Archivos',
+	'transfer.kindFolder': 'Una carpeta',
 	'transfer.terminal': 'Transferencia: {0}',
 	'transfer.password': 'Escribe la contraseña de "{0}" en la terminal para terminar la transferencia.',
 
