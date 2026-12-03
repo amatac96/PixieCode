@@ -23,13 +23,15 @@ Early development (v0.1). No public release yet. What is in so far:
 
 - **Pixie**, an animated companion in the corner of the editor. She naps when you stop typing and cheers when you save. On by default, one click to hide.
 - **Walk Mode**: friendly reminders to drink water and take breaks, plus your own timers. Off by default.
-- **Pixie AI**: chat about your code, find bugs, write tests and let Pixie edit files, always with your approval. Works with your Claude API key, your Claude Code account or any OpenAI-compatible model. It does not get in the way of other AI extensions.
+- **Pixie AI**: chat about your code, find bugs, write tests and let Pixie edit files, always with your approval. Works with your Claude API key, your Claude Code account, Gemini or any OpenAI-compatible model. It does not get in the way of other AI extensions.
+- **Servers**: save your servers and connect over SSH with one click, browse and edit their files, upload and download. Like Termius, inside the editor.
+- **API**: test your APIs like with Bruno. Requests are files in your project, so they go to git with your code.
 - **English and Spanish**, switchable from the gear menu.
 - Pixie Dark and Pixie Light themes, colorful file icons, and a Pixie welcome page.
 
 ## Building
 
-See [pixie/README.md](pixie/README.md) for how Pixie Code is put together and how to build it, and [docs/howto-build.md](docs/howto-build.md) for VSCodium's full build guide.
+See [pixie/README.md](pixie/README.md) for how Pixie Code is put together and how to build it. VSCodium's full build guide is at [github.com/VSCodium/vscodium](https://github.com/VSCodium/vscodium/blob/master/docs/howto-build.md).
 
 ## License and trademarks
 

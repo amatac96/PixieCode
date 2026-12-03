@@ -16,7 +16,10 @@ All Pixie changes live in this folder whenever possible. VSCodium's own files ar
 | Walk Mode: water, break and custom reminders (off by default) | `overlay/src/vs/workbench/contrib/pixie/browser/pixieWalkMode.ts` |
 | Gear menu > Language (English / Español) and gear menu > Pixie | `overlay/src/vs/workbench/contrib/pixie/browser/pixie.contribution.ts` |
 | Pixie's own English and Spanish texts | `overlay/src/vs/workbench/contrib/pixie/common/pixieStrings.ts` |
-| Pixie AI: chat, code actions, file edits and commands with approval; Claude API key, Claude Code or OpenAI-compatible | `overlay/extensions/pixie-ai/` (built-in extension, plain JavaScript) |
+| Pixie AI: chat in the secondary side bar (button in the editor title bar), code actions, file edits and commands with approval; Claude API key, Claude Code, Gemini or OpenAI-compatible | `overlay/extensions/pixie-ai/` (built-in extension, plain JavaScript) |
+| Servers: saved SSH servers in the activity bar, connect in a terminal, browse and edit remote files, upload and download (OpenSSH `ssh`/`scp`) | `overlay/extensions/pixie-servers/` |
+| API: an API client like Bruno; requests are `api/**/*.request.json` files in the project, environments `api/environments/*.env.json` | `overlay/extensions/pixie-api/` |
+| Pixie's encouragement while typing, bigger Pixie AI button | `pixieMascot.ts`, `contrib/pixie/browser/media/pixie.css` |
 | "Meet Pixie" walkthrough on the Welcome page | `overlay/extensions/pixie-ai/package.json` (`walkthroughs`) |
 | Help > About with logo and contacts | `overlay/src/vs/workbench/browser/parts/dialogs/pixieAbout.ts` |
 | Themes Pixie Dark and Pixie Light | `overlay/extensions/theme-pixie/` |
@@ -67,6 +70,8 @@ Keep this list current. These are the places to check when a VSCodium merge conf
 | `prepare_vscode.sh` | One line at the end that runs `pixie/prepare_pixie.sh`. |
 | `build_cli.sh` | Update and download endpoints point at Pixie Code's repositories. |
 | `announcements-extra.json` | Emptied (it held VSCodium's announcements). |
+| `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md` | Rewritten for Pixie Code. |
+| Removed | `docs/`, `icons/` (VSCodium's icon tooling; `pixie/tools/build_branding.py` replaces it), everything Insiders (`src/insider`, `patches/insider`, `upstream/insider.json`, `stores/snapcraft/insider`), `stores/winget`, VSCodium CI helpers (`check_cron_or_pr.sh`, `get_pr.sh`, `upload_sourcemaps.sh`, `justfile`) and VSCodium's disabled patches (`*.patch.no`; `00-update-disable.patch.yet` stays, it is applied when updates are off). When a VSCodium merge reports one of these as "modified upstream, deleted here", delete it again. |
 | `LICENSE` | Pixie Code copyright line added. |
 | `README.md` | Replaced. |
 | `.github/`, `FUNDING.json` | Removed. VSCodium's workflows would run on every pull request and use the private repo's Actions minutes. Pixie Code gets its own workflows when the repo goes public. |
@@ -116,7 +121,19 @@ The app is in `VSCode-win32-x64/`; start it with `VSCode-win32-x64/Pixie Code.ex
 
 Close Pixie Code before rebuilding: the build replaces `VSCode-win32-x64/`. Only run one build at a time.
 
-The full build (`./dev/build.sh`) also builds the CLI (needs Rust) and the remote server. See [docs/howto-build.md](../docs/howto-build.md).
+The full build (`./dev/build.sh`) also builds the CLI (needs Rust) and the remote server. See VSCodium's [build guide](https://github.com/VSCodium/vscodium/blob/master/docs/howto-build.md).
+
+## Releases and updates
+
+Pixie Code checks for updates on its own and also from **gear menu > Check for Updates...** (and Help > Check for Updates...). The menu entry only appears in builds with an update server: local builds (`build-local.sh`) turn updates off.
+
+How it works: the app reads `latest.json` from `updateUrl` in `product.json` (`https://raw.githubusercontent.com/amatac96/PixieCode-versions/refs/heads/main`) and downloads the installer from `downloadUrl` (the releases of `amatac96/PixieCode`). `update_version.sh` writes those files when a release is published.
+
+Before the first public release:
+
+1. Create the **public** repository `amatac96/PixieCode-versions` with a `main` branch. Use [`release/versions-repo-README.md`](release/versions-repo-README.md) as its README.
+2. The releases must be downloadable without signing in: make `amatac96/PixieCode` public, or publish releases from a separate public repository and change `ASSETS_REPOSITORY` and `downloadUrl` to it.
+3. Add the release workflows (GitHub Actions) with a token that can push to `PixieCode-versions`.
 
 ## Getting updates from VSCodium
 

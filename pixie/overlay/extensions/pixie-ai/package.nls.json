@@ -1,6 +1,6 @@
 {
 	"displayName": "Pixie AI",
-	"description": "Pixie, your AI code companion: chat, explain, fix and edit code with Claude, Claude Code or an OpenAI-compatible model.",
+	"description": "Pixie, your AI code companion: chat, explain, fix and edit code with Claude, Claude Code, Gemini or an OpenAI-compatible model.",
 	"untrusted": "In Restricted Mode Pixie AI can chat, but cannot edit files or run commands.",
 	"viewContainer": "Pixie AI",
 	"view.chat": "Chat",
@@ -34,5 +34,6 @@
 	"walkthrough.walk.title": "Take care of yourself with Walk Mode",
 	"walkthrough.walk.description": "Friendly reminders to drink water and take breaks, plus your own timers.\n[Turn Walk Mode on or off](command:pixie.toggleWalkMode)",
 	"walkthrough.ai.title": "Code with Pixie AI",
-	"walkthrough.ai.description": "Chat about your code, find bugs, write tests and let Pixie edit files, always with your approval. Use your Claude API key, your Claude Code account or an OpenAI-compatible model.\n[Connect Pixie AI](command:pixie.ai.connect)"
+	"walkthrough.ai.description": "Chat about your code, find bugs, write tests and let Pixie edit files, always with your approval. Use your Claude API key, your Claude Code account, Gemini or an OpenAI-compatible model.\n[Connect Pixie AI](command:pixie.ai.connect)",
+	"setting.geminiModel": "Gemini model used with your Google AI Studio API key. Run **Pixie AI: Connect to an AI...** to pick from the models your key can use."
 }

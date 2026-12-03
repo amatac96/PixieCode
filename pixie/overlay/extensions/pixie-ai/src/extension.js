@@ -11,7 +11,7 @@
 const vscode = require('vscode');
 const crypto = require('crypto');
 const { t, webviewStrings, isSpanish } = require('./i18n');
-const { ChatSession, PROVIDER_LABELS } = require('./session');
+const { ChatSession, PROVIDER_LABELS, GEMINI_BASE_URL } = require('./session');
 const { proposedContent } = require('./tools');
 const { findClaudeCode } = require('./providers/claudeCode');
 
@@ -186,6 +186,7 @@ async function connect(context, provider) {
 		const picked = await vscode.window.showQuickPick([
 			{ id: 'anthropic', label: t('chat.connect.anthropic'), detail: t('chat.connect.anthropicDetail') },
 			{ id: 'claudeCode', label: t('chat.connect.claudeCode'), detail: t('chat.connect.claudeCodeDetail') },
+			{ id: 'gemini', label: t('chat.connect.gemini'), detail: t('chat.connect.geminiDetail') },
 			{ id: 'openai', label: t('chat.connect.openai'), detail: t('chat.connect.openaiDetail') }
 		], { placeHolder: t('setup.pickProvider') });
 		if (!picked) {
@@ -213,6 +214,36 @@ async function connect(context, provider) {
 			}
 			return false;
 		}
+	} else if (provider === 'gemini') {
+		const key = await vscode.window.showInputBox({ prompt: t('setup.geminiKey'), password: true, ignoreFocusOut: true, placeHolder: 'AIza...' });
+		if (!key?.trim()) {
+			return false;
+		}
+		await context.secrets.store('pixie.ai.geminiKey', key.trim());
+
+		// Offer the Gemini models this key can use; fall back to typing a name
+		/** @type {string[]} */
+		let models = [];
+		try {
+			const response = await fetch(`${GEMINI_BASE_URL}/models`, { headers: { authorization: `Bearer ${key.trim()}` } });
+			if (response.ok) {
+				const data = await response.json();
+				models = (data.data ?? []).map((/** @type {any} */ m) => String(m.id).replace(/^models\//, '')).filter((/** @type {string} */ id) => /gemini/i.test(id) && !/embedding|image|tts|audio|live/i.test(id)).sort().reverse();
+			}
+		} catch { /* offline or blocked: ask for the name */ }
+
+		const current = String(config.get('gemini.model') || '');
+		let model;
+		if (models.length) {
+			const picked = await vscode.window.showQuickPick(models.map(id => ({ label: id, picked: id === current })), { placeHolder: t('setup.pickGeminiModel') });
+			model = picked?.label;
+		} else {
+			model = await vscode.window.showInputBox({ prompt: t('setup.pickGeminiModel'), value: current, ignoreFocusOut: true });
+		}
+		if (!model?.trim()) {
+			return false;
+		}
+		await config.update('gemini.model', model.trim(), vscode.ConfigurationTarget.Global);
 	} else if (provider === 'openai') {
 		const baseUrl = await vscode.window.showInputBox({ prompt: t('setup.openaiBaseUrl'), value: String(config.get('openai.baseUrl') || 'https://api.openai.com/v1'), ignoreFocusOut: true });
 		if (baseUrl === undefined) {
@@ -251,6 +282,7 @@ function activate(context) {
 		vscode.workspace.registerTextDocumentContentProvider('pixie-proposed', proposedContent),
 
 		vscode.commands.registerCommand('pixie.ai.openChat', () => vscode.commands.executeCommand(`${VIEW_ID}.focus`)),
+		vscode.commands.registerCommand('pixie.ai.titleButton', () => vscode.commands.executeCommand(`${VIEW_ID}.focus`)),
 		vscode.commands.registerCommand('pixie.ai.newChat', () => provider.newChat()),
 		vscode.commands.registerCommand('pixie.ai.connect', async (/** @type {string | undefined} */ id) => {
 			if (await connect(context, typeof id === 'string' ? id : undefined)) {
@@ -260,6 +292,7 @@ function activate(context) {
 		vscode.commands.registerCommand('pixie.ai.removeKeys', async () => {
 			await context.secrets.delete('pixie.ai.anthropicKey');
 			await context.secrets.delete('pixie.ai.openaiKey');
+			await context.secrets.delete('pixie.ai.geminiKey');
 			vscode.window.showInformationMessage(t('setup.removeKeys'));
 		}),
 		vscode.commands.registerCommand('pixie.ai.explain', () => provider.ask(t('action.explain'))),

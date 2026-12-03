@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Pixie API environment",
+  "type": "object",
+  "properties": {
+    "name": { "type": "string" },
+    "variables": {
+      "type": "object",
+      "description": "Variables used in requests as {{name}}.",
+      "additionalProperties": { "type": "string" }
+    }
+  },
+  "required": ["variables"]
+}

@@ -17,11 +17,13 @@ const { openaiTurn } = require('./providers/openai');
 const { claudeCodeTurn } = require('./providers/claudeCode');
 
 const MAX_STEPS = 60;
+const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/openai';
 
 const PROVIDER_LABELS = {
 	anthropic: 'Claude',
 	claudeCode: 'Claude Code',
-	openai: 'OpenAI'
+	openai: 'OpenAI',
+	gemini: 'Gemini'
 };
 
 function systemPrompt() {
@@ -142,8 +144,8 @@ class ChatSession {
 		try {
 			if (provider === 'anthropic') {
 				await this.runAnthropic(turnId, prompt, abort.signal);
-			} else if (provider === 'openai') {
-				await this.runOpenAI(turnId, prompt, abort.signal);
+			} else if (provider === 'openai' || provider === 'gemini') {
+				await this.runOpenAI(turnId, prompt, abort.signal, provider);
 			} else if (provider === 'claudeCode') {
 				await this.runClaudeCode(turnId, prompt, abort.signal);
 			}
@@ -241,13 +243,15 @@ class ChatSession {
 	// {{{ OpenAI and compatible
 
 	/** @param {string} turnId @param {string} prompt @param {AbortSignal} signal */
-	async runOpenAI(turnId, prompt, signal) {
+	async runOpenAI(turnId, prompt, signal, provider = 'openai') {
 		const config = vscode.workspace.getConfiguration('pixie.ai');
-		const baseUrl = String(config.get('openai.baseUrl') || 'https://api.openai.com/v1');
-		const model = String(config.get('openai.model') || '');
-		const apiKey = (await this.context.secrets.get('pixie.ai.openaiKey')) ?? '';
-		if (!model) {
-			this.post({ type: 'needsSetup', provider: 'openai' });
+		const gemini = provider === 'gemini';
+		// Gemini through Google's OpenAI-compatible endpoint
+		const baseUrl = gemini ? GEMINI_BASE_URL : String(config.get('openai.baseUrl') || 'https://api.openai.com/v1');
+		const model = String(config.get(gemini ? 'gemini.model' : 'openai.model') || '');
+		const apiKey = (await this.context.secrets.get(gemini ? 'pixie.ai.geminiKey' : 'pixie.ai.openaiKey')) ?? '';
+		if (!model || (gemini && !apiKey)) {
+			this.post({ type: 'needsSetup', provider });
 			throw new Error(t('setup.openaiModel'));
 		}
 		const history = this.openaiHistory;
@@ -342,4 +346,4 @@ function describeClaudeCodeTool(name, input) {
 	return target ? `${name} ${String(target).slice(0, 80)}` : name;
 }
 
-module.exports = { ChatSession, PROVIDER_LABELS };
+module.exports = { ChatSession, PROVIDER_LABELS, GEMINI_BASE_URL };

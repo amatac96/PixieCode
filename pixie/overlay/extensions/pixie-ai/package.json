@@ -46,13 +46,17 @@
     },
     "commands": [
       {
-        "command": "pixie.ai.openChat",
-        "title": "%command.openChat%",
-        "category": "Pixie AI",
+        "command": "pixie.ai.titleButton",
+        "title": "Pixie AI",
         "icon": {
           "light": "media/pixie-button.svg",
           "dark": "media/pixie-button.svg"
         }
+      },
+      {
+        "command": "pixie.ai.openChat",
+        "title": "%command.openChat%",
+        "category": "Pixie AI"
       },
       {
         "command": "pixie.ai.newChat",
@@ -151,11 +155,15 @@
         {
           "command": "pixie.ai.writeTests",
           "when": "editorIsOpen"
+        },
+        {
+          "command": "pixie.ai.titleButton",
+          "when": "false"
         }
       ],
       "editor/title": [
         {
-          "command": "pixie.ai.openChat",
+          "command": "pixie.ai.titleButton",
           "group": "navigation@100"
         }
       ]
@@ -170,12 +178,14 @@
             "",
             "anthropic",
             "claudeCode",
+            "gemini",
             "openai"
           ],
           "enumItemLabels": [
             "%provider.none%",
             "Claude (API key)",
             "Claude Code",
+            "Gemini",
             "OpenAI / compatible"
           ],
           "markdownDescription": "%setting.provider%"
@@ -230,6 +240,11 @@
             "bypassPermissions"
           ],
           "markdownDescription": "%setting.claudeCodePermissionMode%"
+        },
+        "pixie.ai.gemini.model": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "%setting.geminiModel%"
         },
         "pixie.ai.openai.baseUrl": {
           "type": "string",

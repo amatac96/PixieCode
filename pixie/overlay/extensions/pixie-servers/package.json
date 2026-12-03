@@ -1,0 +1,103 @@
+{
+  "name": "pixie-servers",
+  "displayName": "%displayName%",
+  "description": "%description%",
+  "version": "0.1.0",
+  "publisher": "pixiecode",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./src/extension.js",
+  "activationEvents": [
+    "onView:pixie.servers.list"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "pixie-servers",
+          "title": "%container%",
+          "icon": "media/servers.svg"
+        }
+      ]
+    },
+    "views": {
+      "pixie-servers": [
+        {
+          "id": "pixie.servers.list",
+          "name": "%view.servers%"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "pixie.servers.list",
+        "contents": "%welcome%",
+        "when": "pixie.servers.empty"
+      }
+    ],
+    "commands": [
+      { "command": "pixie.servers.add", "title": "%command.add%", "category": "%category%", "icon": "$(add)" },
+      { "command": "pixie.servers.refresh", "title": "%command.refresh%", "category": "%category%", "icon": "$(refresh)" },
+      { "command": "pixie.servers.connect", "title": "%command.connect%", "category": "%category%", "icon": "$(terminal)" },
+      { "command": "pixie.servers.edit", "title": "%command.edit%", "category": "%category%", "icon": "$(edit)" },
+      { "command": "pixie.servers.remove", "title": "%command.remove%", "category": "%category%" },
+      { "command": "pixie.servers.setupKey", "title": "%command.setupKey%", "category": "%category%", "icon": "$(key)" },
+      { "command": "pixie.servers.openFile", "title": "%command.openFile%", "category": "%category%" },
+      { "command": "pixie.servers.download", "title": "%command.download%", "category": "%category%", "icon": "$(cloud-download)" },
+      { "command": "pixie.servers.uploadHere", "title": "%command.uploadHere%", "category": "%category%", "icon": "$(cloud-upload)" },
+      { "command": "pixie.servers.uploadFromExplorer", "title": "%command.uploadFromExplorer%", "category": "%category%" },
+      { "command": "pixie.servers.newFolder", "title": "%command.newFolder%", "category": "%category%", "icon": "$(new-folder)" },
+      { "command": "pixie.servers.delete", "title": "%command.delete%", "category": "%category%" },
+      { "command": "pixie.servers.copyPath", "title": "%command.copyPath%", "category": "%category%" }
+    ],
+    "menus": {
+      "view/title": [
+        { "command": "pixie.servers.add", "when": "view == pixie.servers.list", "group": "navigation@1" },
+        { "command": "pixie.servers.refresh", "when": "view == pixie.servers.list", "group": "navigation@2" }
+      ],
+      "view/item/context": [
+        { "command": "pixie.servers.connect", "when": "view == pixie.servers.list && viewItem =~ /^host/", "group": "inline@1" },
+        { "command": "pixie.servers.uploadHere", "when": "view == pixie.servers.list && viewItem =~ /^host/", "group": "inline@2" },
+        { "command": "pixie.servers.connect", "when": "view == pixie.servers.list && viewItem =~ /^host/", "group": "1_connect@1" },
+        { "command": "pixie.servers.setupKey", "when": "view == pixie.servers.list && viewItem == host.password", "group": "1_connect@2" },
+        { "command": "pixie.servers.uploadHere", "when": "view == pixie.servers.list && viewItem =~ /^host/", "group": "2_files@1" },
+        { "command": "pixie.servers.newFolder", "when": "view == pixie.servers.list && viewItem == host.key", "group": "2_files@2" },
+        { "command": "pixie.servers.edit", "when": "view == pixie.servers.list && viewItem =~ /^host/", "group": "3_manage@1" },
+        { "command": "pixie.servers.remove", "when": "view == pixie.servers.list && viewItem =~ /^host/", "group": "3_manage@2" },
+        { "command": "pixie.servers.uploadHere", "when": "view == pixie.servers.list && viewItem == remoteDir", "group": "inline@1" },
+        { "command": "pixie.servers.download", "when": "view == pixie.servers.list && viewItem =~ /^remote/", "group": "inline@2" },
+        { "command": "pixie.servers.openFile", "when": "view == pixie.servers.list && viewItem == remoteFile", "group": "1_open@1" },
+        { "command": "pixie.servers.download", "when": "view == pixie.servers.list && viewItem =~ /^remote/", "group": "2_files@1" },
+        { "command": "pixie.servers.uploadHere", "when": "view == pixie.servers.list && viewItem == remoteDir", "group": "2_files@2" },
+        { "command": "pixie.servers.newFolder", "when": "view == pixie.servers.list && viewItem == remoteDir", "group": "2_files@3" },
+        { "command": "pixie.servers.copyPath", "when": "view == pixie.servers.list && viewItem =~ /^remote/", "group": "3_path@1" },
+        { "command": "pixie.servers.delete", "when": "view == pixie.servers.list && viewItem =~ /^remote/", "group": "4_delete@1" }
+      ],
+      "explorer/context": [
+        { "command": "pixie.servers.uploadFromExplorer", "when": "resourceScheme == file", "group": "7_pixie@1" }
+      ],
+      "commandPalette": [
+        { "command": "pixie.servers.openFile", "when": "false" },
+        { "command": "pixie.servers.download", "when": "false" },
+        { "command": "pixie.servers.delete", "when": "false" },
+        { "command": "pixie.servers.copyPath", "when": "false" },
+        { "command": "pixie.servers.uploadFromExplorer", "when": "false" }
+      ]
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/amatac96/PixieCode.git"
+  }
+}

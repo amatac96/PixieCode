@@ -1,0 +1,21 @@
+{
+	"displayName": "Pixie Servers",
+	"description": "Tus servidores en la barra lateral: conéctate por SSH con un clic, explora y edita archivos remotos y pasa archivos entre este equipo y tus servidores.",
+	"container": "Servidores",
+	"view.servers": "Servidores",
+	"category": "Servidores",
+	"welcome": "Guarda aquí tus servidores y conéctate con un clic, sin salir de Pixie Code.\n[Añadir servidor](command:pixie.servers.add)\nCon acceso por llave SSH también puedes explorar, abrir y editar los archivos del servidor. Los que usan contraseña pueden pasar a llave en un paso.",
+	"command.add": "Añadir servidor...",
+	"command.refresh": "Actualizar",
+	"command.connect": "Conectar en terminal",
+	"command.edit": "Editar servidor...",
+	"command.remove": "Quitar servidor",
+	"command.setupKey": "Configurar acceso con llave...",
+	"command.openFile": "Abrir",
+	"command.download": "Descargar...",
+	"command.uploadHere": "Subir aquí...",
+	"command.uploadFromExplorer": "Subir al servidor...",
+	"command.newFolder": "Nueva carpeta...",
+	"command.delete": "Borrar en el servidor",
+	"command.copyPath": "Copiar ruta"
+}

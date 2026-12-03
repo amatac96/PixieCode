@@ -1,0 +1,14 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) The Pixie Code contributors. All rights reserved.
+ *  Licensed under the MIT License. See LICENSE in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+/* Pixie Code: workbench touches */
+
+/* The Pixie AI button in the editor title bar is a little bigger than the other icons */
+.monaco-workbench .monaco-action-bar .action-item.menu-entry .action-label.icon[aria-label^="Pixie AI"] {
+	width: 20px;
+	height: 20px;
+	margin: -2px;
+	background-size: 20px;
+}

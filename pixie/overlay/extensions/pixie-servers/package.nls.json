@@ -1,0 +1,21 @@
+{
+	"displayName": "Pixie Servers",
+	"description": "Your servers in the side bar: connect over SSH with one click, browse and edit remote files, and move files between this computer and your servers.",
+	"container": "Servers",
+	"view.servers": "Servers",
+	"category": "Servers",
+	"welcome": "Save your servers here and connect to them with one click, without leaving Pixie Code.\n[Add Server](command:pixie.servers.add)\nWith SSH key login you can also browse, open and edit the server's files. Servers that use a password can switch to a key with one step.",
+	"command.add": "Add Server...",
+	"command.refresh": "Refresh",
+	"command.connect": "Connect in Terminal",
+	"command.edit": "Edit Server...",
+	"command.remove": "Remove Server",
+	"command.setupKey": "Set Up Key Login...",
+	"command.openFile": "Open",
+	"command.download": "Download...",
+	"command.uploadHere": "Upload Here...",
+	"command.uploadFromExplorer": "Upload to Server...",
+	"command.newFolder": "New Folder...",
+	"command.delete": "Delete on Server",
+	"command.copyPath": "Copy Path"
+}

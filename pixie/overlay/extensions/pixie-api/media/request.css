@@ -1,0 +1,256 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) The Pixie Code contributors. All rights reserved.
+ *  Licensed under the MIT License. See LICENSE in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+body {
+	margin: 0;
+	padding: 16px 20px;
+	font-family: var(--vscode-font-family);
+	font-size: var(--vscode-font-size);
+	color: var(--vscode-foreground);
+	background: var(--vscode-editor-background);
+}
+
+button, input, select, textarea {
+	font: inherit;
+	color: inherit;
+}
+
+input[type="text"], input[type="password"], select, textarea {
+	box-sizing: border-box;
+	padding: 5px 8px;
+	border-radius: 4px;
+	border: 1px solid var(--vscode-input-border, var(--vscode-widget-border, transparent));
+	background: var(--vscode-input-background);
+	color: var(--vscode-input-foreground);
+}
+
+input:focus, select:focus, textarea:focus {
+	outline: 1px solid var(--vscode-focusBorder);
+	outline-offset: -1px;
+}
+
+button {
+	cursor: pointer;
+	border: 1px solid var(--vscode-button-border, transparent);
+	border-radius: 4px;
+	padding: 5px 14px;
+	background: var(--vscode-button-background);
+	color: var(--vscode-button-foreground);
+}
+
+button:hover { background: var(--vscode-button-hoverBackground); }
+
+button.secondary {
+	background: var(--vscode-button-secondaryBackground);
+	color: var(--vscode-button-secondaryForeground);
+}
+
+button.link, button.icon {
+	background: none;
+	border: none;
+	padding: 2px 4px;
+	color: var(--vscode-textLink-foreground);
+}
+
+button.icon { color: var(--vscode-descriptionForeground); font-size: 16px; line-height: 1; }
+button.link:hover, button.icon:hover { background: none; text-decoration: underline; }
+
+/* {{{ request bar */
+
+.bar {
+	display: flex;
+	gap: 8px;
+}
+
+.bar .method {
+	width: 100px;
+	font-weight: 700;
+}
+
+.method.get { color: #4EC9B0; }
+.method.post { color: #DCDCAA; }
+.method.put { color: #569CD6; }
+.method.patch { color: #C586C0; }
+.method.delete { color: #F48771; }
+
+.bar .url {
+	flex: 1;
+	min-width: 0;
+	font-family: var(--vscode-editor-font-family);
+}
+
+.bar .send { min-width: 90px; font-weight: 600; }
+
+.meta {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin: 6px 0 12px;
+	color: var(--vscode-descriptionForeground);
+	font-size: 12px;
+}
+
+/* }}} */
+
+/* {{{ tabs */
+
+.tabs {
+	display: flex;
+	gap: 2px;
+	border-bottom: 1px solid var(--vscode-panel-border, var(--vscode-widget-border, transparent));
+}
+
+.tab {
+	background: none;
+	border: none;
+	border-bottom: 2px solid transparent;
+	border-radius: 0;
+	padding: 6px 12px;
+	color: var(--vscode-descriptionForeground);
+}
+
+.tab:hover { background: none; color: var(--vscode-foreground); }
+
+.tab.active {
+	color: var(--vscode-foreground);
+	border-bottom-color: var(--vscode-focusBorder);
+}
+
+.count {
+	margin-left: 6px;
+	padding: 0 6px;
+	border-radius: 8px;
+	font-size: 11px;
+	background: var(--vscode-badge-background);
+	color: var(--vscode-badge-foreground);
+}
+
+.tab-content { padding: 10px 0; }
+
+.hint {
+	margin: 0 0 14px;
+	font-size: 12px;
+	color: var(--vscode-descriptionForeground);
+}
+
+/* }}} */
+
+/* {{{ key/value tables, body, auth */
+
+table.pairs {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+table.pairs td { padding: 2px 4px 2px 0; }
+table.pairs td.check, table.pairs td.remove { width: 26px; text-align: center; }
+table.pairs input[type="text"] { width: 100%; font-family: var(--vscode-editor-font-family); }
+
+.body-editor, .auth-editor {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	align-items: flex-start;
+}
+
+textarea.code {
+	width: 100%;
+	min-height: 160px;
+	resize: vertical;
+	font-family: var(--vscode-editor-font-family);
+	font-size: var(--vscode-editor-font-size);
+	tab-size: 2;
+}
+
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	width: min(100%, 420px);
+	font-size: 12px;
+	color: var(--vscode-descriptionForeground);
+}
+
+/* }}} */
+
+/* {{{ response */
+
+.response {
+	border-top: 1px solid var(--vscode-panel-border, var(--vscode-widget-border, transparent));
+	padding-top: 12px;
+}
+
+.section-title {
+	font-weight: 600;
+	margin-bottom: 8px;
+}
+
+.summary {
+	display: flex;
+	gap: 16px;
+	align-items: center;
+	margin-bottom: 6px;
+	font-size: 12px;
+	color: var(--vscode-descriptionForeground);
+}
+
+.summary .spacer { flex: 1; }
+
+.status {
+	padding: 2px 8px;
+	border-radius: 4px;
+	font-weight: 700;
+	color: #fff;
+}
+
+.status.ok { background: #2E8B57; }
+.status.redirect { background: #B8860B; }
+.status.fail { background: #C0392B; }
+
+.response-body {
+	margin: 8px 0 0;
+	padding: 10px 12px;
+	max-height: 60vh;
+	overflow: auto;
+	border-radius: 6px;
+	background: var(--vscode-textCodeBlock-background);
+	font-family: var(--vscode-editor-font-family);
+	font-size: var(--vscode-editor-font-size);
+	white-space: pre-wrap;
+	word-break: break-word;
+	user-select: text;
+}
+
+table.headers {
+	margin-top: 8px;
+	border-collapse: collapse;
+	font-family: var(--vscode-editor-font-family);
+	font-size: 12px;
+}
+
+table.headers th, table.headers td {
+	text-align: left;
+	vertical-align: top;
+	padding: 3px 14px 3px 0;
+}
+
+table.headers th { color: var(--vscode-symbolIcon-propertyForeground, var(--vscode-foreground)); white-space: nowrap; }
+
+.placeholder {
+	padding: 20px 0;
+	color: var(--vscode-descriptionForeground);
+}
+
+.error {
+	margin-top: 8px;
+	padding: 8px 10px;
+	border-radius: 4px;
+	color: var(--vscode-errorForeground);
+	border: 1px solid var(--vscode-inputValidation-errorBorder, var(--vscode-errorForeground));
+	background: var(--vscode-inputValidation-errorBackground, transparent);
+	white-space: pre-wrap;
+}
+
+/* }}} */

@@ -161,6 +161,7 @@
 			for (const [id, label, detail] of [
 				['anthropic', S['chat.connect.anthropic'], S['chat.connect.anthropicDetail']],
 				['claudeCode', S['chat.connect.claudeCode'], S['chat.connect.claudeCodeDetail']],
+				['gemini', S['chat.connect.gemini'], S['chat.connect.geminiDetail']],
 				['openai', S['chat.connect.openai'], S['chat.connect.openaiDetail']]
 			]) {
 				const button = el('button', 'connect');
