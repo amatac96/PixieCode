@@ -58,7 +58,7 @@ Pixie Code updates itself on Windows and macOS, and you can check any time from 
 
 ### Extensions
 
-Extensions install from [Open VSX](https://open-vsx.org), the open extension registry used by VSCodium and other VS Code-based editors. Most popular extensions are there. A few are only licensed for Microsoft's own VS Code and are not available, for example GitHub Copilot, Pylance, C# Dev Kit and the Remote Development pack. Open source alternatives exist for most of them (for example basedpyright for Python).
+Pixie Code comes with an extension store: more than 20,000 extensions through [Open VSX](https://open-vsx.org), the open extension registry used by VSCodium and other VS Code-based editors. Python, Java, Go, Rust, ESLint, Prettier, GitLens, Docker, Tailwind CSS, Live Server, themes and many more are there. Search and install them from the Extensions view, just like in VS Code.
 
 ## Community
 

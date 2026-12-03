@@ -6,6 +6,8 @@
 	'use strict';
 
 	const REPO = 'amatac96/PixieCode';
+	const i18n = window.pixieI18n || { t: key => key, onChange() { } };
+	const t = (key, ...args) => i18n.t(key, ...args);
 
 	// {{{ downloads
 
@@ -33,8 +35,16 @@
 	const os = detectOs();
 	const heroButton = document.getElementById('hero-download');
 	const osNames = { windows: 'Windows', mac: 'macOS', linux: 'Linux' };
+	let latestVersion = '';
+	// texts that depend on the system and the version, again whenever the language changes
+	function dynamicTexts() {
+		heroButton.textContent = os ? t('hero.downloadFor', osNames[os]) : t('hero.download');
+		document.getElementById('hero-version').textContent = latestVersion ? t('hero.version', latestVersion) : 'Windows · macOS · Linux';
+		document.getElementById('download-version').textContent = latestVersion ? t('download.leadVersion', latestVersion) : t('download.lead');
+	}
+	i18n.onChange(dynamicTexts);
+	dynamicTexts();
 	if (os) {
-		heroButton.textContent = `Download for ${osNames[os]}`;
 		document.querySelector(`.download[data-os="${os}"]`)?.classList.add('mine');
 	}
 
@@ -49,9 +59,8 @@
 					link.href = asset.browser_download_url;
 				}
 			}
-			const version = release.tag_name;
-			document.getElementById('hero-version').textContent = `Version ${version} · Windows · macOS · Linux`;
-			document.getElementById('download-version').textContent = `Version ${version}, for every system.`;
+			latestVersion = release.tag_name;
+			dynamicTexts();
 
 			// the big button downloads straight away for your system
 			// (browsers don't say Apple Silicon or Intel: most Macs today are Apple Silicon)
@@ -62,6 +71,29 @@
 			}
 		})
 		.catch(() => { /* no release yet, or offline: the links go to the releases page */ });
+
+	// }}}
+
+	// {{{ cards slide in once as they scroll into view (hidden only when this can show them)
+
+	if ('IntersectionObserver' in window) {
+		const observer = new IntersectionObserver(entries => {
+			for (const entry of entries) {
+				if (entry.isIntersecting) {
+					const element = entry.target;
+					element.classList.add('visible');
+					observer.unobserve(element);
+					// once in, hover effects get their own quick transitions back
+					setTimeout(() => { element.style.transitionDelay = ''; element.classList.add('revealed'); }, 900);
+				}
+			}
+		}, { threshold: 0.12 });
+		document.querySelectorAll('.reveal').forEach((element, index) => {
+			element.style.transitionDelay = `${(index % 3) * 80}ms`;
+			observer.observe(element);
+		});
+		document.documentElement.classList.add('reveal-ready');
+	}
 
 	// }}}
 
@@ -153,7 +185,7 @@
 			const toRight = start < stage.clientWidth / 2;
 			const target = toRight ? maxX() - 10 : 10;
 			show('sit', start, !toRight);
-			say('Ball! Ball! 🎾', 1300);
+			say(t('say.ballGo'), 1300);
 			await wait(450);
 
 			const ball = document.createElement('canvas');
@@ -182,40 +214,40 @@
 			show('catch', target, !toRight, 14); await wait(220);
 			show('catch', target, !toRight, 0); await wait(300);
 			await run(start, true);
-			say('Again! Again! 🎾', 1500);
+			say(t('say.ballAgain'), 1500);
 			await loop(['wag', 'sit'], 6, 250);
 		},
 		async treat() {
-			say('Yum! A treat 🦴', 1400);
+			say(t('say.treat'), 1400);
 			await loop(['stand', 'eat'], 6, 280);
-			say('Best day ever! 💕', 1500);
+			say(t('say.treatHappy'), 1500);
 			await loop(['wag', 'happy'], 6, 260);
 		},
 		async trick() {
 			const tricks = [
-				async () => { say('Paw! 🐾'); await loop(['sit', 'paw', 'paw', 'wag'], 8, 300); },
+				async () => { say(t('say.paw')); await loop(['sit', 'paw', 'paw', 'wag'], 8, 300); },
 				async () => {
-					say('Jump!');
+					say(t('say.jump'));
 					for (let n = 0; n < 2; n++) {
 						for (const lift of [0, 10, 20, 26, 20, 10, 0]) { show(lift ? 'jump' : 'stand', x, faceLeft, lift); await wait(65); }
 						await wait(200);
 					}
 				},
 				async () => {
-					say('Spin!');
+					say(t('say.spin'));
 					for (let i = 0; i < 10; i++) { show(i % 4 < 2 ? 'stand' : 'run2', x, i % 2 === 0); await wait(110); }
 				},
-				async () => { say('Woof! Woof!'); await loop(['sit', 'happy', 'sit', 'happy'], 6, 220); },
+				async () => { say(t('say.woof')); await loop(['sit', 'happy', 'sit', 'happy'], 6, 220); },
 			];
 			await tricks[Math.floor(Math.random() * tricks.length)]();
 		},
 		async nap() {
-			say('Just five minutes...', 1800);
+			say(t('say.napStart'), 1800);
 			show('lie');
 			await wait(1000);
 			await loop(['lie', 'sleep'], 8, 700);
 			show('blink'); await wait(300);
-			say("I'm awake! Let's code.", 1600);
+			say(t('say.napWake'), 1600);
 			await loop(['stand', 'wag'], 4, 250);
 		},
 	};
@@ -228,7 +260,7 @@
 		try {
 			if (reducedMotion) {
 				show(name === 'nap' ? 'sleep' : 'happy');
-				say({ ball: 'Ball! 🎾', treat: 'Yum! 🦴', trick: 'Paw! 🐾', nap: 'Zzz...' }[name], 1800);
+				say({ ball: t('say.ball'), treat: t('say.yum'), trick: t('say.paw'), nap: 'Zzz...' }[name], 1800);
 				await wait(1800);
 			} else {
 				await games[name]();
