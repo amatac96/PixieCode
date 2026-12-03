@@ -1,0 +1,69 @@
+# Pixie Code: write the update files (latest.json) of an existing release to
+# PixieCode-versions, without building anything. For when a build published its
+# files but could not update PixieCode-versions. Run by hand with the release.
+
+name: Update versions
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Release version (for example 1.143.18105)
+        required: true
+      targets:
+        description: Which updates to write
+        type: choice
+        default: all
+        options:
+          - all
+          - windows-x64
+          - macos-x64
+          - macos-arm64
+
+env:
+  APP_NAME: PixieCode
+  ASSETS_REPOSITORY: ${{ github.repository }}
+  BINARY_NAME: pixiecode
+  GH_REPO_PATH: ${{ github.repository }}
+  ORG_NAME: ${{ github.repository_owner }}
+  VERSIONS_REPOSITORY: ${{ github.repository_owner }}/PixieCode-versions
+  VSCODE_QUALITY: stable
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read # download the release files
+    strategy:
+      max-parallel: 1 # one push to PixieCode-versions at a time
+      fail-fast: false
+      matrix:
+        include:
+          - id: windows-x64
+            os: windows
+            arch: x64
+          - id: macos-x64
+            os: osx
+            arch: x64
+          - id: macos-arm64
+            os: osx
+            arch: arm64
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+        if: inputs.targets == 'all' || inputs.targets == matrix.id
+
+      - name: Write latest.json
+        env:
+          FORCE_UPDATE: 'true'
+          GITHUB_TOKEN: ${{ secrets.VERSIONS_REPO_TOKEN }} # pushes to PixieCode-versions; also reads the public release
+          GITHUB_USERNAME: ${{ github.repository_owner }}
+          OS_NAME: ${{ matrix.os }}
+          RELEASE_VERSION: ${{ inputs.release }}
+          SHOULD_BUILD_MSI: 'no'
+          SHOULD_BUILD_MSI_NOUP: 'no'
+          VSCODE_ARCH: ${{ matrix.arch }}
+        run: ./update_version.sh
+        if: inputs.targets == 'all' || inputs.targets == matrix.id
