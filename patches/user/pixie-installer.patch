@@ -1,0 +1,102 @@
+diff --git a/build/win32/code.iss b/build/win32/code.iss
+index bc0b14c..19fe6dd 100644
+--- a/build/win32/code.iss
++++ b/build/win32/code.iss
+@@ -34,6 +34,8 @@ ShowLanguageDialog=auto
+ ArchitecturesAllowed={#ArchitecturesAllowed}
+ ArchitecturesInstallIn64BitMode={#ArchitecturesInstallIn64BitMode}
+ WizardStyle=modern
++// Pixie Code: reinstalling into the same folder is normal, don't ask about it
++DirExistsWarning=no
+ 
+ // We've seen an uptick on broken installations from updates which were unable
+ // to shutdown VS Code. We rely on the fact that the update signals
+@@ -67,6 +69,9 @@ Name: "hungarian"; MessagesFile: "{#RepoDir}\build\win32\i18n\Default.hu.isl,{#R
+ Name: "turkish"; MessagesFile: "compiler:Languages\Turkish.isl,{#RepoDir}\build\win32\i18n\messages.tr.isl" {#LocalizedLanguageFile("trk")}
+ 
+ [InstallDelete]
++; Pixie Code: "Start fresh" removes the settings and extensions of an earlier install
++Type: filesandordirs; Name: "{userappdata}\{#NameShort}"; Tasks: pixiefresh
++Type: filesandordirs; Name: "{%USERPROFILE}\.pixiecode"; Tasks: pixiefresh
+ Type: filesandordirs; Name: "{app}\{#VersionedResourcesFolder}\resources\app\out"; Check: IsNotBackgroundUpdate
+ Type: filesandordirs; Name: "{app}\{#VersionedResourcesFolder}\resources\app\plugins"; Check: IsNotBackgroundUpdate
+ Type: filesandordirs; Name: "{app}\{#VersionedResourcesFolder}\resources\app\extensions"; Check: IsNotBackgroundUpdate
+@@ -76,12 +81,22 @@ Type: files; Name: "{app}\{#VersionedResourcesFolder}\resources\app\node_modules
+ Type: files; Name: "{app}\{#VersionedResourcesFolder}\resources\app\Credits_45.0.2454.85.html"; Check: IsNotBackgroundUpdate
+ 
+ [UninstallDelete]
++; Pixie Code: caches written at run time, so no folder is left behind
++Type: filesandordirs; Name: "{app}\resources\app\node-compile-cache"
++Type: filesandordirs; Name: "{app}\{#VersionedResourcesFolder}\resources\app\node-compile-cache"
++Type: dirifempty; Name: "{app}\resources\app"
++Type: dirifempty; Name: "{app}\resources"
++Type: dirifempty; Name: "{app}"
+ Type: filesandordirs; Name: "{app}\_"
+ Type: filesandordirs; Name: "{app}\bin"
+ Type: files; Name: "{app}\old_*"
+ Type: files; Name: "{app}\new_*"
+ Type: files; Name: "{app}\updating_version"
+ 
++[CustomMessages]
++PixieFreshStart=Start fresh: remove the settings and extensions of an earlier install
++PixieDeleteUserData=Also delete your Pixie Code settings, extensions and saved data (including Pixie AI keys)?%n%nChoose No to keep them for a future install.
++
+ [Tasks]
+ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+ Name: "quicklaunchicon"; Description: "{cm:CreateQuickLaunchIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked; OnlyBelowVersion: 0,6.1
+@@ -89,6 +104,7 @@ Name: "addcontextmenufiles"; Description: "{cm:AddContextMenuFiles,{#NameShort}}
+ Name: "addcontextmenufolders"; Description: "{cm:AddContextMenuFolders,{#NameShort}}"; GroupDescription: "{cm:Other}"; Flags: unchecked
+ Name: "associatewithfiles"; Description: "{cm:AssociateWithFiles,{#NameShort}}"; GroupDescription: "{cm:Other}"
+ Name: "addtopath"; Description: "{cm:AddToPath}"; GroupDescription: "{cm:Other}"
++Name: "pixiefresh"; Description: "{cm:PixieFreshStart}"; GroupDescription: "{cm:Other}"; Flags: unchecked; Check: PixieUserDataExists
+ Name: "runcode"; Description: "{cm:RunAfter,{#NameShort}}"; GroupDescription: "{cm:Other}"; Check: WizardSilent
+ 
+ [Dirs]
+@@ -1945,6 +1961,23 @@ begin
+     Result := OrigPath + ';' + VSCode
+ end;
+ 
++// Pixie Code: settings and caches (%APPDATA%\Pixie Code) and extensions (~\.pixiecode)
++function PixieUserDataExists(): Boolean;
++begin
++  Result := DirExists(ExpandConstant('{userappdata}\{#NameShort}')) or DirExists(ExpandConstant('{%USERPROFILE}\.pixiecode'));
++end;
++
++procedure PixieAskToDeleteUserData();
++begin
++  if UninstallSilent() or not PixieUserDataExists() then begin
++    exit;
++  end;
++  if MsgBox(CustomMessage('PixieDeleteUserData'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then begin
++    DelTree(ExpandConstant('{userappdata}\{#NameShort}'), True, True, True);
++    DelTree(ExpandConstant('{%USERPROFILE}\.pixiecode'), True, True, True);
++  end;
++end;
++
+ procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+ var
+   Path: string;
+@@ -1953,6 +1986,10 @@ var
+   NewPath: string;
+   i: Integer;
+ begin
++  if CurUninstallStep = usPostUninstall then begin
++    PixieAskToDeleteUserData();
++    exit;
++  end;
+   if CurUninstallStep <> usUninstall then begin
+     exit;
+   end;
+diff --git a/build/win32/i18n/messages.es.isl b/build/win32/i18n/messages.es.isl
+index 656aac5..011c5da 100644
+--- a/build/win32/i18n/messages.es.isl
++++ b/build/win32/i18n/messages.es.isl
+@@ -7,4 +7,6 @@ RunAfter=Ejecutar %1 después de la instalación
+ Other=Otros:
+ SourceFile=Archivo de origen %1
+ OpenWithCodeContextMenu=Abrir &con %1
+-UpdatingVisualStudioCode=Actualizando Pixie Code...
+\ No newline at end of file
++UpdatingVisualStudioCode=Actualizando Pixie Code...
++PixieFreshStart=Empezar desde cero: borrar los ajustes y extensiones de una instalación anterior
++PixieDeleteUserData=¿Borrar también tus ajustes, extensiones y datos guardados de Pixie Code (incluidas las claves de Pixie AI)?%n%nElige No para conservarlos para una instalación futura.

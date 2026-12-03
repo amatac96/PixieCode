@@ -58,6 +58,7 @@ Changes to existing VS Code files are patches in [`patches/user/`](../patches/us
 | `pixie-welcome.patch` | Welcome page: slogan, logo watermark (`pixieWatermark.css`), Spanish texts for the news section, news file read from the `main` branch. Written by hand. |
 | `pixie-about-dialog.patch` | Help > About uses Pixie's graphical dialog instead of the native text box. |
 | `pixie-builtin-language-packs.patch` | Lets language packs bundled with the app work (VS Code only registers packs installed from the marketplace). |
+| `pixie-installer.patch` | Windows installer: no "folder already exists" question, the uninstaller removes run-time caches and asks whether to delete settings and extensions too (No by default), and a "Start fresh" option when an earlier install left data. |
 
 To change a patch made with `git diff`: edit the file inside `vscode/` after a build, then `cd vscode && git diff -- <files> > ../patches/user/<name>.patch`. For the hand-written ones, diff against a copy of the file taken before your edit, so VSCodium's changes stay out of the patch. Keep patches with LF line endings.
 
