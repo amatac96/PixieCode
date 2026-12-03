@@ -18,7 +18,9 @@ import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextke
 import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
 import { IQuickInputService, IQuickPickItem } from '../../../../platform/quickinput/common/quickInput.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
-import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
+import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
+import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 import { ILocaleService } from '../../../services/localization/common/locale.js';
 import { pixieText } from '../common/pixieStrings.js';
 import { PIXIE_MASCOT_SETTING, PixieMascot } from './pixieMascot.js';
@@ -265,6 +267,40 @@ MenuRegistry.appendMenuItem(MenuId.GlobalActivity, {
 	group: '2_configuration',
 	order: 9
 } satisfies ISubmenuItem);
+
+// }}}
+
+// {{{ First run: open the "Meet Pixie" walkthrough once
+
+const MEET_PIXIE_WALKTHROUGH = 'pixiecode.pixie-ai#meetPixie'; // extensions/pixie-ai/package.json
+const MEET_PIXIE_SHOWN_KEY = 'pixie.meetPixie.shown';
+
+class PixieFirstRun implements IWorkbenchContribution {
+	static readonly ID = 'workbench.contrib.pixieFirstRun';
+
+	constructor(
+		@IStorageService storageService: IStorageService,
+		@IConfigurationService configurationService: IConfigurationService,
+		@IExtensionService extensionService: IExtensionService,
+		@ICommandService commandService: ICommandService,
+	) {
+		if (storageService.getBoolean(MEET_PIXIE_SHOWN_KEY, StorageScope.APPLICATION, false)) {
+			return;
+		}
+		storageService.store(MEET_PIXIE_SHOWN_KEY, true, StorageScope.APPLICATION, StorageTarget.MACHINE);
+
+		// someone who turned off the welcome page doesn't want it either
+		if (configurationService.getValue<string>('workbench.startupEditor') === 'none') {
+			return;
+		}
+
+		// the walkthrough comes from a built-in extension: wait until it is registered
+		extensionService.whenInstalledExtensionsRegistered().then(() =>
+			commandService.executeCommand('workbench.action.openWalkthrough', MEET_PIXIE_WALKTHROUGH, false));
+	}
+}
+
+registerWorkbenchContribution2(PixieFirstRun.ID, PixieFirstRun, WorkbenchPhase.Eventually);
 
 // }}}
 
