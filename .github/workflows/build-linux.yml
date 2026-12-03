@@ -154,6 +154,8 @@ jobs:
         if: env.SHOULD_BUILD == 'yes'
 
       - name: Install GH
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: ./build/linux/install_gh.sh
         if: env.SHOULD_BUILD == 'yes'
 
@@ -234,6 +236,8 @@ jobs:
         uses: vegardit/gha-setup-jq@fae9c6aa0b21dbe5bd3b77d280cf142e0a0a65b4 # 1.1.0
 
       - name: Install GH
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: ./build/linux/install_gh.sh
 
       - name: Preparing Container

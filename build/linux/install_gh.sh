@@ -15,9 +15,19 @@ fi
 
 
 for i in {1..5}; do
-  TAG=$( curl --retry 12 --retry-delay 30 "https://api.github.com/repos/cli/cli/releases/latest" 2>/dev/null | jq --raw-output '.tag_name' )
+  # Pixie Code: read the latest tag from the releases page redirect, which has no
+  # API rate limit (shared CI runners often hit the anonymous API limit)
+  TAG=$( curl -sI "https://github.com/cli/cli/releases/latest" 2>/dev/null | grep -i '^location:' | sed -E 's#.*/tag/([^[:space:]]+).*#\1#' | tr -d '\r' )
 
-  if [[ $? == 0 && "${TAG}" != "null" ]]; then
+  if [[ -z "${TAG}" || "${TAG}" == "null" ]]; then
+    AUTH=()
+    if [[ -n "${GITHUB_TOKEN}" ]]; then
+      AUTH=( -H "Authorization: Bearer ${GITHUB_TOKEN}" )
+    fi
+    TAG=$( curl --retry 12 --retry-delay 30 "${AUTH[@]}" "https://api.github.com/repos/cli/cli/releases/latest" 2>/dev/null | jq --raw-output '.tag_name' )
+  fi
+
+  if [[ -n "${TAG}" && "${TAG}" != "null" ]]; then
     break
   fi
 
