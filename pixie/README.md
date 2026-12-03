@@ -163,6 +163,15 @@ Signing, when available (the builds work without it, unsigned):
 
 The release notes come from [`release_notes.md`](../release_notes.md).
 
+## Removing Pixie Code completely (Windows)
+
+[`tools/clean-windows.ps1`](tools/clean-windows.ps1) removes every trace of Pixie Code for the current user, as if it had never been installed: the install, settings, extensions, caches, shortcuts, registry entries and the PATH entry. It lists what it finds and deletes only after you type `YES` (`SI` in Spanish). It never touches Visual Studio Code. Run it as administrator to also remove a "for all users" install.
+
+```
+powershell -ExecutionPolicy Bypass -File pixie/tools/clean-windows.ps1 -ListOnly   # only show
+powershell -ExecutionPolicy Bypass -File pixie/tools/clean-windows.ps1             # delete
+```
+
 ## Website
 
 The website lives in [`website/`](../website/): plain HTML, CSS and JavaScript, no build step. `.github/workflows/website.yml` publishes it on GitHub Pages (free for public repositories) at `https://amatac96.github.io/PixieCode/` whenever `website/` changes on `main`. One-time setup: **Settings > Pages > Build and deployment > Source: GitHub Actions**.
