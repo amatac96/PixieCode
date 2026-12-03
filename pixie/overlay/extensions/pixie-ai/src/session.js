@@ -11,10 +11,11 @@
 const vscode = require('vscode');
 const os = require('os');
 const { t } = require('./i18n');
+const { PIXIE_INTRO, PIXIE_PERSONA } = require('./persona');
 const { TOOL_DEFINITIONS, runTool, describeTool } = require('./tools');
 const { anthropicTurn } = require('./providers/anthropic');
 const { openaiTurn } = require('./providers/openai');
-const { claudeCodeTurn } = require('./providers/claudeCode');
+const { claudeCodeTurn, findClaudeCode } = require('./providers/claudeCode');
 
 const MAX_STEPS = 60;
 const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/openai';
@@ -29,7 +30,8 @@ const PROVIDER_LABELS = {
 function systemPrompt() {
 	const folder = vscode.workspace.workspaceFolders?.[0];
 	return [
-		'You are Pixie, the friendly AI coding companion built into Pixie Code, a code editor based on VS Code. Pixie is named after the author\'s dog: warm, loyal and helpful, never silly at the expense of being useful.',
+		PIXIE_INTRO,
+		PIXIE_PERSONA,
 		'',
 		'You help the user with their code: explain it, find and fix bugs, write new code and tests, refactor, and answer questions.',
 		'You work on the folder the user has open through your tools:',
@@ -39,7 +41,7 @@ function systemPrompt() {
 		'The user reviews and approves every file change and command. If they reject one, ask what they would like instead.',
 		'',
 		'Keep changes focused on what the user asked. When you are done, say briefly what you changed.',
-		'Answer in the language the user writes in. Use Markdown, with a language tag on code blocks.',
+		'Use Markdown, with a language tag on code blocks.',
 		'',
 		`Open folder: ${folder ? folder.uri.fsPath : '(none: file tools are unavailable until the user opens a folder)'}`,
 		`Operating system: ${os.platform()} ${os.release()}`
@@ -128,6 +130,12 @@ class ChatSession {
 		}
 
 		const provider = String(vscode.workspace.getConfiguration('pixie.ai').get('provider') || '');
+
+		// Pixie's own / commands (Claude Code's interactive ones don't exist in its print mode)
+		if (await this.slashCommand(text.trim(), provider)) {
+			return;
+		}
+
 		if (!provider) {
 			this.post({ type: 'needsSetup' });
 			return;
@@ -162,6 +170,90 @@ class ChatSession {
 			this.post({ type: 'busy', busy: false });
 		}
 	}
+
+	// {{{ / commands
+
+	/**
+	 * Handles Pixie AI's own / commands. Returns false for anything else, which then
+	 * goes to the model as usual (Claude Code runs its custom commands itself).
+	 * @param {string} text @param {string} provider
+	 */
+	async slashCommand(text, provider) {
+		const match = /^\/([a-z-]+)\s*$/i.exec(text);
+		if (!match) {
+			return false;
+		}
+
+		const command = match[1].toLowerCase();
+		/** @param {string} markdown */
+		const reply = markdown => {
+			const turnId = `turn-${this.nextId++}`;
+			this.post({ type: 'userMessage', text });
+			this.post({ type: 'assistantStart', id: turnId, provider: 'Pixie AI' });
+			this.post({ type: 'text', id: turnId, text: markdown });
+			this.post({ type: 'assistantEnd', id: turnId });
+		};
+
+		switch (command) {
+			case 'help':
+				reply(t('slash.help'));
+				return true;
+			case 'new':
+			case 'clear':
+				await vscode.commands.executeCommand('pixie.ai.newChat');
+				return true;
+			case 'connect':
+			case 'provider':
+			case 'login':
+				await vscode.commands.executeCommand('pixie.ai.connect');
+				return true;
+			case 'settings':
+				await vscode.commands.executeCommand('workbench.action.openSettings', 'pixie.ai');
+				return true;
+			case 'model': {
+				const setting = { anthropic: 'anthropic.model', openai: 'openai.model', gemini: 'gemini.model', claudeCode: 'claudeCode.model' }[provider];
+				await vscode.commands.executeCommand('workbench.action.openSettings', setting ? `pixie.ai.${setting}` : 'pixie.ai');
+				return true;
+			}
+			case 'status':
+				reply(await this.status(provider));
+				return true;
+			default:
+				return false;
+		}
+	}
+
+	/** @param {string} provider */
+	async status(provider) {
+		if (!provider) {
+			return t('slash.noProvider');
+		}
+		const config = vscode.workspace.getConfiguration('pixie.ai');
+		const folder = vscode.workspace.workspaceFolders?.[0];
+		const label = PROVIDER_LABELS[/** @type {keyof typeof PROVIDER_LABELS} */(provider)] ?? provider;
+		const lines = [t('slash.statusTitle'), '', `- **${t('slash.provider')}:** ${label}`];
+
+		if (provider === 'claudeCode') {
+			const model = String(config.get('claudeCode.model') || '').trim();
+			lines.push(`- **${t('slash.model')}:** ${model || t('slash.modelDefault', 'Claude Code')}`);
+			lines.push(`- **${t('slash.permissionMode')}:** ${String(config.get('claudeCode.permissionMode') || 'acceptEdits')}`);
+			const executable = findClaudeCode();
+			lines.push(`- **${t('slash.claudeCodePath')}:** ${executable ? '`' + executable + '`' : t('slash.claudeCodeMissing')}`);
+			lines.push(`- **${t('slash.folder')}:** ${folder ? '`' + folder.uri.fsPath + '`' : t('slash.noFolder')}`);
+			lines.push('', t('slash.claudeCodeAccount'));
+		} else {
+			const modelSetting = { anthropic: 'anthropic.model', openai: 'openai.model', gemini: 'gemini.model' }[provider];
+			const model = modelSetting ? String(config.get(modelSetting) || '') : '';
+			lines.push(`- **${t('slash.model')}:** ${model || (provider === 'anthropic' ? t('slash.modelDefault', 'claude-opus-5-5') : '-')}`);
+			const secret = { anthropic: 'pixie.ai.anthropicKey', openai: 'pixie.ai.openaiKey', gemini: 'pixie.ai.geminiKey' }[provider];
+			const hasKey = secret ? !!(await this.context.secrets.get(secret)) : false;
+			lines.push(`- **${t('slash.key')}:** ${hasKey ? t('slash.keySaved') : t('slash.keyMissing')}`);
+			lines.push(`- **${t('slash.folder')}:** ${folder ? '`' + folder.uri.fsPath + '`' : t('slash.noFolder')}`);
+		}
+		return lines.join('\n');
+	}
+
+	// }}}
 
 	// {{{ Claude, API key
 

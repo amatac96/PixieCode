@@ -85,6 +85,23 @@ const en = {
 	'error.http': 'The AI service answered {0}: {1}',
 	'error.refusal': 'The model declined to answer this request.',
 	'error.maxTokens': '(The answer was cut off because it reached the length limit.)',
+
+	// Slash commands
+	'slash.help': '**Pixie AI commands**\n\n- `/status`: provider, model, account and folder\n- `/model`: change the model\n- `/connect`: switch provider or add a key\n- `/new` or `/clear`: start a new chat\n- `/settings`: all Pixie AI settings\n- `/help`: this list\n\nWith Claude Code, other `/` commands go to Claude Code (your own custom commands work). Its interactive commands, such as `/login`, only work in a terminal: run `claude` there.',
+	'slash.statusTitle': '**Pixie AI status**',
+	'slash.provider': 'Provider',
+	'slash.model': 'Model',
+	'slash.modelDefault': '{0} (default)',
+	'slash.folder': 'Folder',
+	'slash.noFolder': 'none open',
+	'slash.key': 'API key',
+	'slash.keySaved': 'saved on this computer (encrypted)',
+	'slash.keyMissing': 'not set: use `/connect`',
+	'slash.claudeCodePath': 'Claude Code',
+	'slash.claudeCodeMissing': 'not found: install it from claude.com/claude-code',
+	'slash.permissionMode': 'Permission mode',
+	'slash.claudeCodeAccount': 'Claude Code uses the account you signed in to with `claude` on this computer: Pixie Code has no key or account of its own. To see which account it is, run `claude` in a terminal and type `/status`.',
+	'slash.noProvider': 'No provider yet: use `/connect` to choose one.',
 };
 
 /** @type {Partial<Record<keyof typeof en, string>>} */
@@ -159,6 +176,22 @@ const es = {
 	'error.http': 'El servicio de IA respondió {0}: {1}',
 	'error.refusal': 'El modelo prefirió no responder a esta petición.',
 	'error.maxTokens': '(La respuesta se cortó porque llegó al límite de longitud.)',
+
+	'slash.help': '**Comandos de Pixie AI**\n\n- `/status`: proveedor, modelo, cuenta y carpeta\n- `/model`: cambiar el modelo\n- `/connect`: cambiar de proveedor o agregar una clave\n- `/new` o `/clear`: empezar un chat nuevo\n- `/settings`: todos los ajustes de Pixie AI\n- `/help`: esta lista\n\nCon Claude Code, los demás comandos `/` van a Claude Code (tus comandos personalizados funcionan). Sus comandos interactivos, como `/login`, solo funcionan en una terminal: ejecuta `claude` ahí.',
+	'slash.statusTitle': '**Estado de Pixie AI**',
+	'slash.provider': 'Proveedor',
+	'slash.model': 'Modelo',
+	'slash.modelDefault': '{0} (por defecto)',
+	'slash.folder': 'Carpeta',
+	'slash.noFolder': 'ninguna abierta',
+	'slash.key': 'Clave de API',
+	'slash.keySaved': 'guardada en este equipo (cifrada)',
+	'slash.keyMissing': 'sin configurar: usa `/connect`',
+	'slash.claudeCodePath': 'Claude Code',
+	'slash.claudeCodeMissing': 'no encontrado: instálalo desde claude.com/claude-code',
+	'slash.permissionMode': 'Modo de permisos',
+	'slash.claudeCodeAccount': 'Claude Code usa la cuenta con la que iniciaste sesión en `claude` en este equipo: Pixie Code no tiene clave ni cuenta propias. Para ver qué cuenta es, ejecuta `claude` en una terminal y escribe `/status`.',
+	'slash.noProvider': 'Todavía no hay proveedor: usa `/connect` para elegir uno.',
 };
 
 const isSpanish = /^es\b/i.test(vscode.env.language);

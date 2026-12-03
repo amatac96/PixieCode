@@ -19,8 +19,12 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { t } = require('../i18n');
+const { PIXIE_INTRO, PIXIE_PERSONA } = require('../persona');
 
 const isWindows = process.platform === 'win32';
+
+// What Pixie should know about running on Claude Code
+const CLAUDE_CODE_NOTE = 'You run through Claude Code with the user\'s own Claude Code login on this computer: Pixie Code has no API key or account of its own. Interactive Claude Code commands such as /status or /login do not work in this chat: Pixie AI has its own /status, /model, /new and /help, and for account details the user can run `claude` in a terminal and type /status.';
 
 /** Finds the Claude Code executable: the setting, the PATH, or the copy inside the Claude Code extension. */
 function findClaudeCode() {
@@ -85,10 +89,19 @@ function claudeCodeTurn(options) {
 		return Promise.reject(new Error(t('setup.claudeCodeMissing')));
 	}
 
+	// An npm install on Windows is a .cmd script, which only runs through cmd.exe:
+	// there every argument needs quotes, and the system prompt must stay on one line
+	// without double quotes or accents (cmd's code page would garble them).
+	const useShell = isWindows && /\.cmd$/i.test(executable);
+	let systemPrompt = `${PIXIE_INTRO}\n${PIXIE_PERSONA}\n${CLAUDE_CODE_NOTE}`;
+	if (useShell) {
+		systemPrompt = systemPrompt.replace(/\s*\n\s*/g, ' ').replace(/"/g, '\'').replace(/¡/g, '').normalize('NFD').replace(/[̀-ͯ]/g, '');
+	}
+
 	const config = vscode.workspace.getConfiguration('pixie.ai');
 	const args = ['-p', '--output-format', 'stream-json', '--verbose', '--include-partial-messages',
 		'--permission-mode', String(config.get('claudeCode.permissionMode') || 'acceptEdits'),
-		'--append-system-prompt', 'You are running inside Pixie Code, a VS Code based editor, as "Pixie", the user\'s friendly coding companion. Answer in the language the user writes in.'];
+		'--append-system-prompt', systemPrompt];
 	const model = String(config.get('claudeCode.model') || '').trim();
 	if (model) {
 		args.push('--model', model);
@@ -98,11 +111,9 @@ function claudeCodeTurn(options) {
 	}
 
 	return new Promise((resolve, reject) => {
-		const child = cp.spawn(executable, args, {
-			cwd: options.cwd,
-			windowsHide: true,
-			shell: isWindows && /\.cmd$/i.test(executable)
-		});
+		const child = useShell
+			? cp.spawn(`"${executable}"`, args.map(arg => /^[\w.:\\/-]+$/.test(arg) ? arg : `"${arg}"`), { cwd: options.cwd, windowsHide: true, shell: true })
+			: cp.spawn(executable, args, { cwd: options.cwd, windowsHide: true });
 
 		let sessionId = options.sessionId;
 		let result = '';
