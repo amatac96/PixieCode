@@ -74,6 +74,7 @@ Keep this list current. These are the places to check when a VSCodium merge conf
 | `build_cli.sh` | Update and download endpoints point at Pixie Code's repositories. |
 | `.github/workflows/` | VSCodium's publish workflows, reduced to Pixie Code's builds (see "Publishing a release"). |
 | `check_tags.sh`, `build/*/check_tags.sh` | The first release works with no previous release; CLI and remote host checks are skipped when they are not built. |
+| `build/windows/prepare_assets.sh` | The .zip gets an empty `data` folder, so it runs in portable mode (settings and extensions inside the folder). |
 | `build/osx/prepare_assets.sh` | Without an Apple certificate: ad hoc signature and an unsigned .dmg. |
 | `release.sh`, `release_notes.md` | Release title and notes for Pixie Code. |
 | `src/stable/resources/linux/` | Pixie icon, keywords and AppStream description. |
