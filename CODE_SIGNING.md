@@ -6,7 +6,7 @@ Once approved: free code signing provided by [SignPath.io](https://about.signpat
 
 ## What gets signed
 
-Only the Windows installers and the portable `.zip` built from this repository by the `Build - Windows` workflow on GitHub Actions ([`.github/workflows/build-windows.yml`](.github/workflows/build-windows.yml)). Nothing is built or signed by hand: every signed file comes from the source code at the release's tag.
+Only the Windows installers (`.exe`) built from this repository by the `Build - Windows` workflow on GitHub Actions ([`.github/workflows/build-windows.yml`](.github/workflows/build-windows.yml)). Nothing is built or signed by hand: every signed file comes from the source code at the release's tag.
 
 ## Team roles
 
