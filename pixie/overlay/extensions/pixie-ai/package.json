@@ -27,7 +27,7 @@
   },
   "contributes": {
     "viewsContainers": {
-      "activitybar": [
+      "secondarySidebar": [
         {
           "id": "pixie-ai",
           "title": "%viewContainer%",
@@ -45,37 +45,119 @@
       ]
     },
     "commands": [
-      { "command": "pixie.ai.openChat", "title": "%command.openChat%", "category": "Pixie AI" },
-      { "command": "pixie.ai.newChat", "title": "%command.newChat%", "category": "Pixie AI", "icon": "$(add)" },
-      { "command": "pixie.ai.connect", "title": "%command.connect%", "category": "Pixie AI", "icon": "$(plug)" },
-      { "command": "pixie.ai.removeKeys", "title": "%command.removeKeys%", "category": "Pixie AI" },
-      { "command": "pixie.ai.explain", "title": "%command.explain%", "category": "Pixie AI" },
-      { "command": "pixie.ai.improve", "title": "%command.improve%", "category": "Pixie AI" },
-      { "command": "pixie.ai.findBugs", "title": "%command.findBugs%", "category": "Pixie AI" },
-      { "command": "pixie.ai.writeTests", "title": "%command.writeTests%", "category": "Pixie AI" }
+      {
+        "command": "pixie.ai.openChat",
+        "title": "%command.openChat%",
+        "category": "Pixie AI",
+        "icon": {
+          "light": "media/pixie-button.svg",
+          "dark": "media/pixie-button.svg"
+        }
+      },
+      {
+        "command": "pixie.ai.newChat",
+        "title": "%command.newChat%",
+        "category": "Pixie AI",
+        "icon": "$(add)"
+      },
+      {
+        "command": "pixie.ai.connect",
+        "title": "%command.connect%",
+        "category": "Pixie AI",
+        "icon": "$(plug)"
+      },
+      {
+        "command": "pixie.ai.removeKeys",
+        "title": "%command.removeKeys%",
+        "category": "Pixie AI"
+      },
+      {
+        "command": "pixie.ai.explain",
+        "title": "%command.explain%",
+        "category": "Pixie AI"
+      },
+      {
+        "command": "pixie.ai.improve",
+        "title": "%command.improve%",
+        "category": "Pixie AI"
+      },
+      {
+        "command": "pixie.ai.findBugs",
+        "title": "%command.findBugs%",
+        "category": "Pixie AI"
+      },
+      {
+        "command": "pixie.ai.writeTests",
+        "title": "%command.writeTests%",
+        "category": "Pixie AI"
+      }
     ],
     "submenus": [
-      { "id": "pixie.ai.editorContext", "label": "Pixie AI" }
+      {
+        "id": "pixie.ai.editorContext",
+        "label": "Pixie AI"
+      }
     ],
     "menus": {
       "editor/context": [
-        { "submenu": "pixie.ai.editorContext", "group": "1_pixie@1" }
+        {
+          "submenu": "pixie.ai.editorContext",
+          "group": "1_pixie@1"
+        }
       ],
       "pixie.ai.editorContext": [
-        { "command": "pixie.ai.explain", "group": "1_ask@1" },
-        { "command": "pixie.ai.findBugs", "group": "1_ask@2" },
-        { "command": "pixie.ai.improve", "group": "2_change@1" },
-        { "command": "pixie.ai.writeTests", "group": "2_change@2" }
+        {
+          "command": "pixie.ai.explain",
+          "group": "1_ask@1"
+        },
+        {
+          "command": "pixie.ai.findBugs",
+          "group": "1_ask@2"
+        },
+        {
+          "command": "pixie.ai.improve",
+          "group": "2_change@1"
+        },
+        {
+          "command": "pixie.ai.writeTests",
+          "group": "2_change@2"
+        }
       ],
       "view/title": [
-        { "command": "pixie.ai.newChat", "when": "view == pixie.ai.chat", "group": "navigation@1" },
-        { "command": "pixie.ai.connect", "when": "view == pixie.ai.chat", "group": "navigation@2" }
+        {
+          "command": "pixie.ai.newChat",
+          "when": "view == pixie.ai.chat",
+          "group": "navigation@1"
+        },
+        {
+          "command": "pixie.ai.connect",
+          "when": "view == pixie.ai.chat",
+          "group": "navigation@2"
+        }
       ],
       "commandPalette": [
-        { "command": "pixie.ai.explain", "when": "editorIsOpen" },
-        { "command": "pixie.ai.improve", "when": "editorIsOpen" },
-        { "command": "pixie.ai.findBugs", "when": "editorIsOpen" },
-        { "command": "pixie.ai.writeTests", "when": "editorIsOpen" }
+        {
+          "command": "pixie.ai.explain",
+          "when": "editorIsOpen"
+        },
+        {
+          "command": "pixie.ai.improve",
+          "when": "editorIsOpen"
+        },
+        {
+          "command": "pixie.ai.findBugs",
+          "when": "editorIsOpen"
+        },
+        {
+          "command": "pixie.ai.writeTests",
+          "when": "editorIsOpen"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "pixie.ai.openChat",
+          "group": "navigation@100"
+        }
       ]
     },
     "configuration": {
@@ -84,21 +166,47 @@
         "pixie.ai.provider": {
           "type": "string",
           "default": "",
-          "enum": ["", "anthropic", "claudeCode", "openai"],
-          "enumItemLabels": ["%provider.none%", "Claude (API key)", "Claude Code", "OpenAI / compatible"],
+          "enum": [
+            "",
+            "anthropic",
+            "claudeCode",
+            "openai"
+          ],
+          "enumItemLabels": [
+            "%provider.none%",
+            "Claude (API key)",
+            "Claude Code",
+            "OpenAI / compatible"
+          ],
           "markdownDescription": "%setting.provider%"
         },
         "pixie.ai.anthropic.model": {
           "type": "string",
           "default": "claude-opus-5-5",
-          "enum": ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-2"],
-          "enumItemLabels": ["Claude Opus 5.5", "Claude Sonnet 5.5", "Claude Haiku 5.5", "Claude Fable 5.2"],
+          "enum": [
+            "claude-opus-5-5",
+            "claude-sonnet-5-5",
+            "claude-haiku-5-5",
+            "claude-fable-5-2"
+          ],
+          "enumItemLabels": [
+            "Claude Opus 5.5",
+            "Claude Sonnet 5.5",
+            "Claude Haiku 5.5",
+            "Claude Fable 5.2"
+          ],
           "markdownDescription": "%setting.anthropicModel%"
         },
         "pixie.ai.anthropic.effort": {
           "type": "string",
           "default": "high",
-          "enum": ["low", "medium", "high", "xhigh", "max"],
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
           "markdownDescription": "%setting.anthropicEffort%"
         },
         "pixie.ai.claudeCode.path": {
@@ -114,7 +222,13 @@
         "pixie.ai.claudeCode.permissionMode": {
           "type": "string",
           "default": "acceptEdits",
-          "enum": ["acceptEdits", "auto", "plan", "manual", "bypassPermissions"],
+          "enum": [
+            "acceptEdits",
+            "auto",
+            "plan",
+            "manual",
+            "bypassPermissions"
+          ],
           "markdownDescription": "%setting.claudeCodePermissionMode%"
         },
         "pixie.ai.openai.baseUrl": {
@@ -144,38 +258,57 @@
         "id": "meetPixie",
         "title": "%walkthrough.title%",
         "description": "%walkthrough.description%",
-        "featuredFor": ["**/*"],
+        "featuredFor": [
+          "**/*"
+        ],
         "steps": [
           {
             "id": "theme",
             "title": "%walkthrough.theme.title%",
             "description": "%walkthrough.theme.description%",
-            "media": { "image": "media/walkthrough/themes.svg", "altText": "%walkthrough.theme.title%" }
+            "media": {
+              "image": "media/walkthrough/themes.svg",
+              "altText": "%walkthrough.theme.title%"
+            }
           },
           {
             "id": "language",
             "title": "%walkthrough.language.title%",
             "description": "%walkthrough.language.description%",
-            "media": { "image": "media/walkthrough/language.svg", "altText": "%walkthrough.language.title%" }
+            "media": {
+              "image": "media/walkthrough/language.svg",
+              "altText": "%walkthrough.language.title%"
+            }
           },
           {
             "id": "mascot",
             "title": "%walkthrough.mascot.title%",
             "description": "%walkthrough.mascot.description%",
-            "media": { "image": "media/pixie-avatar.svg", "altText": "Pixie" }
+            "media": {
+              "image": "media/pixie-avatar.svg",
+              "altText": "Pixie"
+            }
           },
           {
             "id": "walkMode",
             "title": "%walkthrough.walk.title%",
             "description": "%walkthrough.walk.description%",
-            "media": { "image": "media/walkthrough/walk.svg", "altText": "%walkthrough.walk.title%" }
+            "media": {
+              "image": "media/walkthrough/walk.svg",
+              "altText": "%walkthrough.walk.title%"
+            }
           },
           {
             "id": "ai",
             "title": "%walkthrough.ai.title%",
             "description": "%walkthrough.ai.description%",
-            "media": { "image": "media/walkthrough/ai.svg", "altText": "%walkthrough.ai.title%" },
-            "completionEvents": ["onCommand:pixie.ai.connect"]
+            "media": {
+              "image": "media/walkthrough/ai.svg",
+              "altText": "%walkthrough.ai.title%"
+            },
+            "completionEvents": [
+              "onCommand:pixie.ai.connect"
+            ]
           }
         ]
       }

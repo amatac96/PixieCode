@@ -28,6 +28,9 @@ const PINK = '#F472B6';
 const CREAM = '#FBF7F0';
 
 const SLEEP_AFTER_MS = 3 * 60 * 1000;
+const CHEER_SETTING = 'pixie.mascot.encouragement';
+const CHEER_MIN_TYPING_MS = 12 * 60 * 1000; // a few kind words every 12 to 25 minutes of active typing
+const CHEER_EXTRA_TYPING_MS = 13 * 60 * 1000;
 const GREETING_STORAGE_KEY = 'pixie.mascot.lastGreeting';
 
 export interface IPixieBubbleAction {
@@ -54,7 +57,7 @@ export function pixieSay(message: string, options?: IPixieBubbleOptions): Promis
 	return activeMascot?.say(message, options);
 }
 
-// {{{ SVG drawing
+// {{{ SVG drawing: Pixie's face from the logo (branding/logo/PixieCode-brand/svg/pixie-mark.svg)
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -69,79 +72,68 @@ function svg(tag: string, attributes: Record<string, string | number>, ...childr
 	return element;
 }
 
-function strokes(className: string, width: number, ...paths: string[]): SVGElement {
-	return svg('g', { class: className, fill: 'none', stroke: INK, 'stroke-width': width, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' },
+function strokes(attributes: Record<string, string | number>, ...paths: string[]): SVGElement {
+	return svg('g', { fill: 'none', stroke: INK, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', ...attributes },
 		...paths.map(d => svg('path', { d })));
 }
 
 function drawPixie(): SVGElement {
-	const outline = { stroke: INK, 'stroke-width': 3.2, 'stroke-linejoin': 'round' };
-
-	const tail = svg('g', { class: 'pixie-tail' },
-		svg('path', { d: 'M84 102 C99 98 108 85 104 70 C102.5 65 97 66 97.5 71 C98.5 82 93 91 82 95 Z', fill: CREAM, ...outline }),
-		svg('path', { d: 'M100 74 C100 83 96 89 90 93', fill: 'none', stroke: INK, 'stroke-width': 2, 'stroke-linecap': 'round' })
+	// The logo's hand-drawn look
+	const filter = svg('filter', { id: 'pixie-mascot-rough', x: '-10%', y: '-10%', width: '120%', height: '120%' },
+		svg('feTurbulence', { type: 'fractalNoise', baseFrequency: 0.035, numOctaves: 2, seed: 7, result: 'n' }),
+		svg('feDisplacementMap', { in: 'SourceGraphic', in2: 'n', scale: 3.2, xChannelSelector: 'R', yChannelSelector: 'G' })
 	);
 
-	const body = svg('g', { class: 'pixie-body' },
-		svg('path', { d: 'M33 119 C29 101 33 79 44 70 L76 70 C87 79 91 101 87 119 Z', fill: CREAM, ...outline }),
-		strokes('pixie-fur', 2.2,
-			'M45 82 C43 94 43 106 45 115',
-			'M53 85 C52 97 52 107 53 116',
-			'M67 85 C68 97 68 107 67 116',
-			'M75 82 C77 94 77 106 75 115'
-		),
-		svg('ellipse', { cx: 49, cy: 119, rx: 7.5, ry: 4.6, fill: CREAM, ...outline }),
-		svg('ellipse', { cx: 71, cy: 119, rx: 7.5, ry: 4.6, fill: CREAM, ...outline })
+	const bow = svg('g', { class: 'pixie-bow' },
+		svg('g', { transform: 'rotate(-14 108 28)' },
+			svg('path', { d: 'M108 28 C99 18 88 19 89 28 C88 37 99 38 108 28 Z', fill: PINK, stroke: INK, 'stroke-width': 3.2, 'stroke-linejoin': 'round' }),
+			svg('path', { d: 'M108 28 C117 18 128 19 127 28 C128 37 117 38 108 28 Z', fill: PINK, stroke: INK, 'stroke-width': 3.2, 'stroke-linejoin': 'round' }),
+			svg('circle', { cx: 108, cy: 28, r: 4, fill: INK })
+		)
 	);
 
 	const eyes = svg('g', { class: 'pixie-eyes' },
-		svg('circle', { cx: 50, cy: 50, r: 4.3, fill: INK }),
-		svg('circle', { cx: 70, cy: 50, r: 4.3, fill: INK }),
-		svg('circle', { cx: 51.5, cy: 48.5, r: 1.4, fill: '#FFFFFF' }),
-		svg('circle', { cx: 71.5, cy: 48.5, r: 1.4, fill: '#FFFFFF' })
+		svg('path', { d: 'M81 89 C85 84 93 85 94 91 C95 97 89 100 85 99 C80 98 78 93 81 89 Z', fill: INK }),
+		svg('path', { d: 'M120 88 C124 84 132 85 133 91 C134 97 128 100 124 99 C119 98 117 92 120 88 Z', fill: INK }),
+		svg('circle', { cx: 87, cy: 90, r: 1.8, fill: '#FFFFFF' }),
+		svg('circle', { cx: 126, cy: 89.5, r: 1.8, fill: '#FFFFFF' })
 	);
 
-	const head = svg('g', { class: 'pixie-head' },
-		// long hair falling at the sides
-		strokes('pixie-hair', 3.2, 'M37 44 C30 58 31 72 38 82', 'M83 44 C90 58 89 72 82 82'),
-		svg('path', { d: 'M60 20 C78 20 88 34 86 52 C85 66 74 76 60 76 C46 76 35 66 34 52 C32 34 42 20 60 20 Z', fill: CREAM, ...outline }),
-		// top knot, like the logo
-		strokes('pixie-topknot', 2.8,
-			'M60 22 C50 24 42 32 40 42',
-			'M60 22 C54 26 50 32 49 40',
-			'M60 22 L60 35',
-			'M60 22 C66 26 70 32 71 40',
-			'M60 22 C70 24 78 32 80 42'
-		),
-		svg('g', { class: 'pixie-bow' },
-			svg('path', { d: 'M60 16 C52 7 43 9 45.5 18 C47.5 24.5 56 21 60 16 Z', fill: PINK, stroke: INK, 'stroke-width': 2.4, 'stroke-linejoin': 'round' }),
-			svg('path', { d: 'M60 16 C68 7 77 9 74.5 18 C72.5 24.5 64 21 60 16 Z', fill: PINK, stroke: INK, 'stroke-width': 2.4, 'stroke-linejoin': 'round' }),
-			svg('circle', { cx: 60, cy: 16, r: 3.2, fill: PINK, stroke: INK, 'stroke-width': 2.4 })
-		),
+	const head = svg('g', { class: 'pixie-head', filter: 'url(#pixie-mascot-rough)' },
+		// top knot and hair
+		strokes({ 'stroke-width': 4.5 },
+			'M104 46 C86 45 72 53 66 70', 'M101 49 C89 57 82 67 80 80', 'M106 50 C102 60 100 68 101 76',
+			'M109 46 C127 46 141 55 146 72', 'M112 50 C124 58 130 68 131 81',
+			'M104 46 C101 36 94 30 87 31', 'M107 45 C111 33 120 28 127 31', 'M106 44 C106 36 108 30 111 27'),
+		// beard
+		strokes({ 'stroke-width': 3.6, class: 'pixie-beard' },
+			'M80 106 C72 120 74 136 83 148', 'M89 114 C85 128 88 142 95 152', 'M98 122 C96 136 98 148 102 160',
+			'M114 120 C117 134 115 148 110 158', 'M123 112 C128 126 125 140 118 150', 'M131 104 C140 118 137 134 129 146'),
+		bow,
 		eyes,
-		strokes('pixie-eyes-closed', 2.6, 'M45.5 50 Q50 54 54.5 50', 'M65.5 50 Q70 54 74.5 50'),
-		svg('ellipse', { class: 'pixie-blush', cx: 43.5, cy: 58.5, rx: 4.2, ry: 2.5, fill: PINK }),
-		svg('ellipse', { class: 'pixie-blush', cx: 76.5, cy: 58.5, rx: 4.2, ry: 2.5, fill: PINK }),
-		svg('path', { class: 'pixie-tongue', d: 'M56.5 63 C56.5 71 63.5 71 63.5 63 Z', fill: PINK, stroke: INK, 'stroke-width': 2, 'stroke-linejoin': 'round' }),
-		svg('ellipse', { cx: 60, cy: 59.5, rx: 4.6, ry: 3.1, fill: INK }),
-		strokes('pixie-beard', 2.3, 'M52 64 C51 70 52 74 54 77', 'M68 64 C69 70 68 74 66 77')
+		strokes({ 'stroke-width': 3.6, class: 'pixie-eyes-closed' }, 'M79 92 Q87 99 95 92', 'M118 91 Q126 98 134 91'),
+		svg('path', { class: 'pixie-tongue', d: 'M103 114 C103 125 106 131 110 131 C114 131 116 124 115 114 C111 116 107 116 103 114 Z', fill: PINK, stroke: INK, 'stroke-width': 3, 'stroke-linejoin': 'round' }),
+		svg('path', { d: 'M99 105 C103 101 112 101 115 105 C113 111 102 112 99 105 Z', fill: INK }),
+		strokes({ 'stroke-width': 3 }, 'M96 112 C100 116 104 116 107 113 C110 116 115 116 119 112')
 	);
 
 	const zzz = svg('g', { class: 'pixie-zzz', fill: INK, 'font-family': 'JetBrains Mono, monospace', 'font-weight': 700 });
-	for (const [x, y, size] of [[90, 30, 13], [100, 19, 10], [108, 10, 8]]) {
-		const z = svg('text', { x, y, 'font-size': size, stroke: CREAM, 'stroke-width': 3, 'paint-order': 'stroke' });
+	for (const [x, y, size] of [[150, 52, 26], [166, 32, 20], [178, 16, 15]]) {
+		const z = svg('text', { x, y, 'font-size': size, stroke: CREAM, 'stroke-width': 5, 'paint-order': 'stroke' });
 		z.textContent = 'z';
 		zzz.appendChild(z);
 	}
 
 	const heart = svg('path', {
 		class: 'pixie-heart',
-		d: 'M98 34 C98 30 93 28 91 32 C89 28 84 30 84 34 C84 39 91 43 91 43 C91 43 98 39 98 34 Z',
-		fill: PINK, stroke: INK, 'stroke-width': 1.8, 'stroke-linejoin': 'round'
+		d: 'M176 40 C176 31 165 27 160 36 C155 27 144 31 144 40 C144 51 160 60 160 60 C160 60 176 51 176 40 Z',
+		fill: PINK, stroke: INK, 'stroke-width': 3, 'stroke-linejoin': 'round'
 	});
 
-	return svg('svg', { viewBox: '0 0 120 128', width: 86, height: 92, 'aria-hidden': 'true', focusable: 'false' },
-		tail, body, head, zzz, heart);
+	return svg('svg', { viewBox: '18 4 172 172', width: 48, height: 48, 'aria-hidden': 'true', focusable: 'false' },
+		svg('defs', {}, filter),
+		svg('circle', { class: 'pixie-avatar', cx: 106, cy: 90, r: 80, fill: CREAM, stroke: INK, 'stroke-width': 4 }),
+		head, zzz, heart);
 }
 
 // }}}
@@ -158,6 +150,7 @@ export class PixieMascot extends Disposable implements IWorkbenchContribution {
 	private bubbleTimer: ReturnType<typeof setTimeout> | undefined;
 
 	private lastActivity = Date.now();
+	private lastTyping = 0;
 	private lastSaveReaction = 0;
 
 	constructor(
@@ -242,12 +235,28 @@ export class PixieMascot extends Disposable implements IWorkbenchContribution {
 				root.classList.remove('sleeping');
 			}
 		};
-		store.add(addDisposableListener(mainWindow.document, EventType.KEY_DOWN, onActivity, true));
+		store.add(addDisposableListener(mainWindow.document, EventType.KEY_DOWN, () => { this.lastTyping = Date.now(); onActivity(); }, true));
 		store.add(addDisposableListener(mainWindow.document, EventType.MOUSE_DOWN, onActivity, true));
 
+		// Count time spent typing; now and then, say something nice
+		let typingMs = 0;
+		let nextCheerMs = CHEER_MIN_TYPING_MS + Math.random() * CHEER_EXTRA_TYPING_MS;
+		const cheers = ['mascot.cheer.1', 'mascot.cheer.2', 'mascot.cheer.3', 'mascot.cheer.4', 'mascot.cheer.5', 'mascot.cheer.6', 'mascot.cheer.7', 'mascot.cheer.8', 'mascot.cheer.9', 'mascot.cheer.10'] as const;
+
 		const sleepCheck = setInterval(() => {
-			if (!this.bubble && Date.now() - this.lastActivity > SLEEP_AFTER_MS) {
+			const now = Date.now();
+			if (!this.bubble && now - this.lastActivity > SLEEP_AFTER_MS) {
 				root.classList.add('sleeping');
+			}
+
+			if (now - this.lastTyping < 30 * 1000) {
+				typingMs += 15 * 1000;
+				if (typingMs >= nextCheerMs && !this.bubble && this.configurationService.getValue<boolean>(CHEER_SETTING) !== false) {
+					typingMs = 0;
+					nextCheerMs = CHEER_MIN_TYPING_MS + Math.random() * CHEER_EXTRA_TYPING_MS;
+					this.say(pixieText(cheers[Math.floor(Math.random() * cheers.length)]), { timeout: 4000 });
+					this.cheer();
+				}
 			}
 		}, 15 * 1000);
 		store.add(toDisposable(() => clearInterval(sleepCheck)));

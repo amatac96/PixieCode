@@ -37,6 +37,11 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			default: true,
 			description: pixieText('settings.mascot')
 		},
+		'pixie.mascot.encouragement': {
+			type: 'boolean',
+			default: true,
+			description: pixieText('settings.encouragement')
+		},
 		[PIXIE_WALK_MODE_SETTING]: {
 			type: 'boolean',
 			default: false,

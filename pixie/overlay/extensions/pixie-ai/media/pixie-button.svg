@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="24 4 164 164">
+  <!-- Pixie AI button in the editor title bar: Pixie's face from the logo, in color, bold enough for 16 px -->
+  <circle cx="106" cy="88" r="78" fill="#FBF7F0" stroke="#2A1B4A" stroke-width="9"/>
+  <g fill="none" stroke="#2A1B4A" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke-width="9">
+      <path d="M104 46 C86 45 72 53 66 70"/>
+      <path d="M109 46 C127 46 141 55 146 72"/>
+    </g>
+    <g stroke-width="8">
+      <path d="M82 110 C76 122 78 134 85 144"/>
+      <path d="M130 108 C137 120 135 132 128 142"/>
+    </g>
+  </g>
+  <g transform="rotate(-14 108 32)">
+    <path d="M108 32 C99 19 83 20 84 32 C83 44 99 45 108 32 Z M108 32 C117 19 133 20 132 32 C133 44 117 45 108 32 Z" fill="#F472B6" stroke="#2A1B4A" stroke-width="6" stroke-linejoin="round"/>
+  </g>
+  <path d="M79 88 C83 80 96 81 97 90 C98 99 89 103 83 101 C77 100 75 93 79 88 Z" fill="#2A1B4A"/>
+  <path d="M118 87 C122 79 135 80 136 89 C137 98 128 102 122 100 C116 99 114 92 118 87 Z" fill="#2A1B4A"/>
+  <path d="M97 106 C102 100 113 100 117 106 C115 113 100 114 97 106 Z" fill="#2A1B4A"/>
+  <path d="M101 116 C101 128 105 135 110 135 C115 135 117 127 116 116 Z" fill="#F472B6" stroke="#2A1B4A" stroke-width="5" stroke-linejoin="round"/>
+</svg>

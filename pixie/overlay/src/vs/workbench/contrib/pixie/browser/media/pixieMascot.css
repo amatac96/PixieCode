@@ -8,21 +8,22 @@
 .monaco-workbench .part.editor > .pixie-mascot {
 	position: absolute;
 	right: 22px;
-	bottom: 10px;
+	bottom: 12px;
 	z-index: 30;
-	width: 86px;
-	height: 92px;
+	width: 48px;
+	height: 48px;
 	pointer-events: none;
 	user-select: none;
 	-webkit-user-select: none;
 }
 
 .monaco-workbench .pixie-mascot .pixie-figure {
-	width: 86px;
-	height: 92px;
+	width: 48px;
+	height: 48px;
 	pointer-events: auto;
 	cursor: pointer;
 	outline: none;
+	border-radius: 50%;
 	filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
 	transform-origin: 50% 100%;
 }
@@ -30,7 +31,6 @@
 .monaco-workbench .pixie-mascot .pixie-figure:focus-visible {
 	outline: 1px solid var(--vscode-focusBorder);
 	outline-offset: 2px;
-	border-radius: 8px;
 }
 
 .monaco-workbench .pixie-mascot svg {
@@ -38,29 +38,28 @@
 	overflow: visible;
 }
 
-/* {{{ idle: breathing, blinking */
-
-.monaco-workbench .pixie-mascot .pixie-body {
-	transform-origin: 60px 120px;
-	animation: pixie-breathe 3.2s ease-in-out infinite;
-}
+/* {{{ idle: blinking, panting, a little head tilt */
 
 .monaco-workbench .pixie-mascot .pixie-head {
-	transform-origin: 60px 74px;
-	animation: pixie-nod 6s ease-in-out infinite;
+	transform-origin: 106px 150px;
+	animation: pixie-tilt 7s ease-in-out infinite;
 }
 
 .monaco-workbench .pixie-mascot .pixie-eyes {
-	transform-origin: 60px 50px;
+	transform-box: fill-box;
+	transform-origin: center;
 	animation: pixie-blink 4.6s infinite;
 }
 
-.monaco-workbench .pixie-mascot .pixie-blush {
-	opacity: 0.35;
+.monaco-workbench .pixie-mascot .pixie-tongue {
+	transform-box: fill-box;
+	transform-origin: top;
+	animation: pixie-pant 1s ease-in-out infinite;
 }
 
-.monaco-workbench .pixie-mascot .pixie-tail {
-	transform-origin: 86px 100px;
+.monaco-workbench .pixie-mascot .pixie-bow {
+	transform-box: fill-box;
+	transform-origin: center;
 }
 
 .monaco-workbench .pixie-mascot .pixie-eyes-closed,
@@ -69,15 +68,10 @@
 	display: none;
 }
 
-@keyframes pixie-breathe {
-	0%, 100% { transform: scaleY(1); }
-	50% { transform: scaleY(1.03); }
-}
-
-@keyframes pixie-nod {
+@keyframes pixie-tilt {
 	0%, 100% { transform: rotate(0deg); }
-	40% { transform: rotate(-3deg); }
-	60% { transform: rotate(2deg); }
+	40% { transform: rotate(-4deg); }
+	60% { transform: rotate(3deg); }
 }
 
 @keyframes pixie-blink {
@@ -85,17 +79,22 @@
 	95%, 97% { transform: scaleY(0.1); }
 }
 
-/* }}} */
-
-/* {{{ wagging, happy */
-
-.monaco-workbench .pixie-mascot.wagging .pixie-tail {
-	animation: pixie-wag 0.2s ease-in-out infinite alternate;
+@keyframes pixie-pant {
+	0%, 100% { transform: scaleY(1); }
+	50% { transform: scaleY(1.12); }
 }
 
-@keyframes pixie-wag {
-	from { transform: rotate(-12deg); }
-	to { transform: rotate(16deg); }
+/* }}} */
+
+/* {{{ wagging (the bow bounces), happy */
+
+.monaco-workbench .pixie-mascot.wagging .pixie-bow {
+	animation: pixie-bow 0.25s ease-in-out infinite alternate;
+}
+
+@keyframes pixie-bow {
+	from { transform: rotate(-10deg) scale(1.05); }
+	to { transform: rotate(10deg) scale(1.05); }
 }
 
 .monaco-workbench .pixie-mascot.happy .pixie-figure {
@@ -112,15 +111,15 @@
 @keyframes pixie-hop {
 	0%, 100% { transform: translateY(0) scale(1, 1); }
 	15% { transform: translateY(0) scale(1.06, 0.94); }
-	35% { transform: translateY(-12px) scale(0.97, 1.04); }
+	35% { transform: translateY(-10px) scale(0.97, 1.04); }
 	60% { transform: translateY(0) scale(1.04, 0.96); }
-	78% { transform: translateY(-4px) scale(1, 1); }
+	78% { transform: translateY(-3px) scale(1, 1); }
 }
 
 @keyframes pixie-float-up {
 	0% { opacity: 0; transform: translate(0, 6px) scale(0.6); }
 	25% { opacity: 1; transform: translate(0, 0) scale(1.1); }
-	100% { opacity: 0; transform: translate(6px, -22px) scale(0.9); }
+	100% { opacity: 0; transform: translate(6px, -24px) scale(0.9); }
 }
 
 /* }}} */
@@ -132,21 +131,14 @@
 	display: none;
 }
 
-.monaco-workbench .pixie-mascot.sleeping .pixie-eyes-closed {
+.monaco-workbench .pixie-mascot.sleeping .pixie-eyes-closed,
+.monaco-workbench .pixie-mascot.sleeping .pixie-zzz {
 	display: inline;
 }
 
 .monaco-workbench .pixie-mascot.sleeping .pixie-head {
 	animation: none;
-	transform: rotate(-6deg) translateY(2px);
-}
-
-.monaco-workbench .pixie-mascot.sleeping .pixie-body {
-	animation-duration: 5s;
-}
-
-.monaco-workbench .pixie-mascot.sleeping .pixie-zzz {
-	display: inline;
+	transform: rotate(-7deg);
 }
 
 .monaco-workbench .pixie-mascot.sleeping .pixie-zzz text {
@@ -188,7 +180,7 @@
 .monaco-workbench .pixie-mascot .pixie-bubble::after {
 	content: '';
 	position: absolute;
-	right: 26px;
+	right: 16px;
 	bottom: -6px;
 	width: 10px;
 	height: 10px;
