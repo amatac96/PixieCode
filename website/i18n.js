@@ -2,6 +2,7 @@
 // swaps every element marked data-i18n (text) or data-i18n-html (text with links
 // or bold) and the aria-labels marked data-i18n-aria. The first visit follows the
 // browser's language; the button in the menu switches and remembers the choice.
+// Also used by the phone page (pixie/), whose title key is on <html data-i18n-title>.
 
 (function () {
 	'use strict';
@@ -12,6 +13,7 @@
 			'nav.features': 'Features',
 			'nav.download': 'Download',
 			'nav.community': 'Community',
+			'nav.phone': 'Pixie 📱',
 			'nav.lang': 'ES',
 			'nav.langLabel': 'Ver en español',
 
@@ -22,6 +24,7 @@
 			'hero.downloadFor': 'Download for {0}',
 			'hero.github': 'View on GitHub',
 			'hero.version': 'Version {0} · Windows · macOS · Linux',
+			'hero.versionFull': 'Pixie Code {0} · VS Code {1} · Windows · macOS · Linux',
 			'hero.editor': 'Pixie Code editor preview',
 			'hero.pixie': 'Pixie the dog. Click to play.',
 			'hero.play': 'Play with Pixie',
@@ -29,6 +32,9 @@
 			'play.treat': '🦴 Give a treat',
 			'play.trick': '✨ Do a trick',
 			'play.nap': '💤 Take a nap',
+			'play.butterfly': '🦋 Chase the butterfly',
+			'play.dance': '💃 Dance',
+			'play.hide': '🙈 Hide and seek',
 
 			'say.ballGo': 'Ball! Ball! 🎾',
 			'say.ballAgain': 'Again! Again! 🎾',
@@ -42,6 +48,33 @@
 			'say.napWake': "I'm awake! Let's code.",
 			'say.ball': 'Ball! 🎾',
 			'say.yum': 'Yum! 🦴',
+			'say.butterfly': 'A butterfly! 🦋',
+			'say.butterflyMiss': 'So close! 🦋',
+			'say.dance': 'Dance time! 🎶',
+			'say.hideCount': 'Count to three!',
+			'say.hideFound': 'Found me! 🙈',
+			'say.pet': 'More pets, please! 💕',
+
+			'phone.title': 'Pixie on your phone',
+			'phone.lead': 'Take Pixie with you: play with her on your phone, even offline. Add her to your home screen and she opens like an app.',
+			'phone.open': 'Open Pixie',
+			'phone.ios': 'Open it in <b>Safari</b>, tap <b>Share</b>, then <b>Add to Home Screen</b>.',
+			'phone.android': 'Open it in <b>Chrome</b>, tap the menu <b>⋮</b>, then <b>Install app</b>.',
+
+			'pixie.title': 'Pixie · Play with Pixie',
+			'pixie.back': '← Pixie Code',
+			'pixie.backLabel': 'Back to the Pixie Code website',
+			'pixie.treats': 'Treats today: {0}',
+			'pixie.hint': 'Tap Pixie to pet her',
+			'pixie.pixie': 'Pixie the dog. Tap to pet her.',
+			'pixie.room': "Pixie's room",
+			'toy.ball': 'Ball',
+			'toy.treat': 'Treat',
+			'toy.trick': 'Trick',
+			'toy.nap': 'Nap',
+			'toy.butterfly': 'Butterfly',
+			'toy.dance': 'Dance',
+			'toy.hide': 'Hide and seek',
 
 			'features.title': 'Still VS Code. With a soul.',
 			'features.lead': "Same editor, layout, shortcuts, terminal, Git and debugger. Pixie's extras are optional and can be turned off.",
@@ -73,6 +106,7 @@
 			'download.title': 'Download Pixie Code',
 			'download.lead': 'The latest version, for every system.',
 			'download.leadVersion': 'Version {0}, for every system.',
+			'download.leadVersionFull': 'Pixie Code {0} · VS Code {1}, for every system.',
 			'download.winSystems': 'Windows 10 and 11, x64',
 			'download.winInstaller': 'Installer (.exe)',
 			'download.winSystem': 'For all users',
@@ -101,6 +135,7 @@
 			'nav.features': 'Funciones',
 			'nav.download': 'Descargar',
 			'nav.community': 'Comunidad',
+			'nav.phone': 'Pixie 📱',
 			'nav.lang': 'EN',
 			'nav.langLabel': 'View in English',
 
@@ -111,6 +146,7 @@
 			'hero.downloadFor': 'Descargar para {0}',
 			'hero.github': 'Ver en GitHub',
 			'hero.version': 'Versión {0} · Windows · macOS · Linux',
+			'hero.versionFull': 'Pixie Code {0} · VS Code {1} · Windows · macOS · Linux',
 			'hero.editor': 'Vista previa del editor Pixie Code',
 			'hero.pixie': 'Pixie, la perrita. Haz clic para jugar.',
 			'hero.play': 'Juega con Pixie',
@@ -118,6 +154,9 @@
 			'play.treat': '🦴 Darle un premio',
 			'play.trick': '✨ Hacer un truco',
 			'play.nap': '💤 Tomar una siesta',
+			'play.butterfly': '🦋 Atrapa la mariposa',
+			'play.dance': '💃 Bailar',
+			'play.hide': '🙈 Escondidas',
 
 			'say.ballGo': '¡Pelota! ¡Pelota! 🎾',
 			'say.ballAgain': '¡Otra vez! ¡Otra vez! 🎾',
@@ -131,6 +170,33 @@
 			'say.napWake': '¡Ya desperté! A programar.',
 			'say.ball': '¡Pelota! 🎾',
 			'say.yum': '¡Ñam! 🦴',
+			'say.butterfly': '¡Una mariposa! 🦋',
+			'say.butterflyMiss': '¡Casi! 🦋',
+			'say.dance': '¡A bailar! 🎶',
+			'say.hideCount': '¡Cuenta hasta tres!',
+			'say.hideFound': '¡Aquí estoy! 🙈',
+			'say.pet': '¡Más apapachos, porfa! 💕',
+
+			'phone.title': 'Pixie en tu celular',
+			'phone.lead': 'Llévate a Pixie contigo: juega con ella en tu celular, incluso sin internet. Agrégala a tu pantalla de inicio y se abre como una app.',
+			'phone.open': 'Abrir a Pixie',
+			'phone.ios': 'Ábrela en <b>Safari</b>, toca <b>Compartir</b> y luego <b>Agregar a inicio</b>.',
+			'phone.android': 'Ábrela en <b>Chrome</b>, toca el menú <b>⋮</b> y luego <b>Instalar app</b>.',
+
+			'pixie.title': 'Pixie · Juega con Pixie',
+			'pixie.back': '← Pixie Code',
+			'pixie.backLabel': 'Volver al sitio de Pixie Code',
+			'pixie.treats': 'Premios hoy: {0}',
+			'pixie.hint': 'Toca a Pixie para acariciarla',
+			'pixie.pixie': 'Pixie, la perrita. Tócala para acariciarla.',
+			'pixie.room': 'El cuarto de Pixie',
+			'toy.ball': 'Pelota',
+			'toy.treat': 'Premio',
+			'toy.trick': 'Truco',
+			'toy.nap': 'Siesta',
+			'toy.butterfly': 'Mariposa',
+			'toy.dance': 'Bailar',
+			'toy.hide': 'Escondidas',
 
 			'features.title': 'Sigue siendo VS Code. Con alma.',
 			'features.lead': 'El mismo editor, diseño, atajos, terminal, Git y depurador. Lo extra de Pixie es opcional y se puede apagar.',
@@ -162,6 +228,7 @@
 			'download.title': 'Descarga Pixie Code',
 			'download.lead': 'La última versión, para todos los sistemas.',
 			'download.leadVersion': 'Versión {0}, para todos los sistemas.',
+			'download.leadVersionFull': 'Pixie Code {0} · VS Code {1}, para todos los sistemas.',
 			'download.winSystems': 'Windows 10 y 11, x64',
 			'download.winInstaller': 'Instalador (.exe)',
 			'download.winSystem': 'Para todos los usuarios',
@@ -204,7 +271,7 @@
 
 	function apply() {
 		document.documentElement.lang = lang;
-		document.title = t('meta.title');
+		document.title = t(document.documentElement.dataset.i18nTitle || 'meta.title');
 		for (const element of document.querySelectorAll('[data-i18n]')) {
 			element.textContent = t(element.dataset.i18n);
 		}

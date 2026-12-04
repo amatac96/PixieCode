@@ -1,0 +1,265 @@
+/* Pixie on your phone: a cozy room with Pixie and big toy buttons. Mobile first,
+   full height, safe areas for the notch; centred and at most 480px on desktop. */
+
+:root {
+	--bg: #1A1625;
+	--bg-2: #221D30;
+	--line: #2F2940;
+	--text: #E9E4F2;
+	--muted: #A79FB8;
+	--cream: #FBF7F0;
+	--pink: #F472B6;
+	--ink: #2A1B4A;
+	--mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+	--sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+	margin: 0;
+	background:
+		radial-gradient(700px 420px at 50% -120px, rgba(244, 114, 182, 0.16), transparent 70%),
+		var(--bg);
+	color: var(--text);
+	font: 16px/1.5 var(--sans);
+	-webkit-tap-highlight-color: transparent;
+	-webkit-text-size-adjust: 100%;
+	overscroll-behavior: none;
+}
+
+a { color: var(--pink); text-decoration: none; }
+
+.app {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	max-width: 480px;
+	height: 100vh;
+	height: 100dvh;
+	min-height: 520px;
+	margin: 0 auto;
+	padding:
+		max(10px, env(safe-area-inset-top))
+		max(12px, env(safe-area-inset-right))
+		max(12px, env(safe-area-inset-bottom))
+		max(12px, env(safe-area-inset-left));
+}
+
+/* {{{ top bar */
+
+.top {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	min-height: 40px;
+}
+
+.back {
+	padding: 6px 2px;
+	color: var(--muted);
+	font: 600 14px var(--mono);
+	white-space: nowrap;
+}
+
+.back:hover, .back:focus-visible { color: var(--text); }
+
+.treats {
+	margin: 0;
+	padding: 5px 12px;
+	border-radius: 999px;
+	border: 1px solid var(--line);
+	background: var(--bg-2);
+	font-size: 14px;
+	white-space: nowrap;
+}
+
+.lang-toggle {
+	min-width: 44px;
+	min-height: 36px;
+	padding: 4px 10px;
+	border-radius: 8px;
+	border: 1px solid var(--line);
+	background: var(--bg-2);
+	color: var(--text);
+	font: 600 13px var(--sans);
+	letter-spacing: 0.04em;
+	cursor: pointer;
+}
+
+.lang-toggle:hover { border-color: var(--pink); color: var(--pink); }
+
+/* }}} */
+
+/* {{{ the room (also the stage Pixie plays on) */
+
+.room {
+	position: relative;
+	flex: 1 1 auto;
+	min-height: 280px;
+	overflow: hidden;
+	border-radius: 22px;
+	border: 1px solid var(--line);
+	background:
+		radial-gradient(260px 200px at 50% 30%, rgba(251, 191, 36, 0.10), transparent 70%),
+		linear-gradient(180deg, #2A2140 0%, #251D38 100%);
+	box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+/* a window with a little night sky */
+.room .window {
+	position: absolute;
+	top: 9%;
+	left: 50%;
+	width: 34%;
+	aspect-ratio: 1 / 0.8;
+	translate: -50% 0;
+	border: 6px solid #3A2E54;
+	border-radius: 10px;
+	background:
+		radial-gradient(circle at 72% 30%, #FBF7F0 0 7%, transparent 8%),
+		radial-gradient(circle at 25% 60%, rgba(251, 247, 240, 0.8) 0 1.5%, transparent 2.5%),
+		radial-gradient(circle at 45% 25%, rgba(251, 247, 240, 0.7) 0 1.5%, transparent 2.5%),
+		linear-gradient(180deg, #1B2A4A, #2C2350);
+	box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.25);
+}
+
+.room .window::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background:
+		linear-gradient(90deg, transparent calc(50% - 2px), #3A2E54 calc(50% - 2px) calc(50% + 2px), transparent calc(50% + 2px)),
+		linear-gradient(0deg, transparent calc(50% - 2px), #3A2E54 calc(50% - 2px) calc(50% + 2px), transparent calc(50% + 2px));
+}
+
+/* a small picture frame with a heart */
+.room .frame {
+	position: absolute;
+	top: 14%;
+	left: 9%;
+	width: 13%;
+	aspect-ratio: 1;
+	border: 4px solid #6B4A2B;
+	border-radius: 4px;
+	background: radial-gradient(circle, var(--pink) 0 22%, #F5E6D3 24%);
+	opacity: 0.85;
+}
+
+.room .floor {
+	position: absolute;
+	inset: auto 0 0 0;
+	height: 22%;
+	border-top: 2px solid rgba(251, 247, 240, 0.08);
+	background:
+		repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0 2px, transparent 2px 64px),
+		linear-gradient(180deg, #3D2C52, #31243F);
+}
+
+.room .rug {
+	position: absolute;
+	left: 50%;
+	bottom: 6%;
+	width: 78%;
+	height: 10%;
+	translate: -50% 0;
+	border-radius: 50%;
+	background: radial-gradient(closest-side, rgba(244, 114, 182, 0.35), rgba(244, 114, 182, 0.12) 70%, transparent);
+}
+
+.room .hint {
+	position: absolute;
+	inset: auto 0 1.5% 0;
+	margin: 0;
+	color: var(--muted);
+	font-size: 12.5px;
+	text-align: center;
+	pointer-events: none;
+}
+
+.room #pixie {
+	position: absolute;
+	z-index: 2;
+	image-rendering: pixelated;
+	cursor: pointer;
+	touch-action: manipulation;
+	filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.45));
+	outline: none;
+}
+
+.room #pixie:focus-visible { outline: 3px solid var(--pink); outline-offset: 4px; }
+
+.room .prop { z-index: 3; }
+.room .heart { z-index: 4; }
+
+.room .bubble {
+	position: absolute;
+	z-index: 5;
+	translate: -50% 0;
+	padding: 7px 14px;
+	border-radius: 12px;
+	border: 2px solid var(--ink);
+	background: var(--cream);
+	color: var(--ink);
+	font: 700 16px var(--sans);
+	white-space: nowrap;
+	pointer-events: none;
+	animation: pop 0.18s ease-out;
+}
+
+@keyframes pop { from { opacity: 0; transform: translateY(4px) scale(0.95); } }
+
+/* }}} */
+
+/* {{{ toys */
+
+.toys {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px;
+}
+
+.toys button {
+	display: flex;
+	flex: 0 0 calc((100% - 24px) / 4);
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 2px;
+	min-height: 72px;
+	padding: 8px 4px;
+	border-radius: 16px;
+	border: 1px solid var(--line);
+	background: var(--bg-2);
+	color: var(--text);
+	font: 600 13px/1.2 var(--sans);
+	text-align: center;
+	cursor: pointer;
+	touch-action: manipulation;
+	transition: transform 0.12s, border-color 0.12s, background 0.12s;
+}
+
+.toys .icon { font-size: 26px; line-height: 1.1; }
+.toys button:hover { border-color: var(--pink); }
+.toys button:active { transform: scale(0.96); background: #2A2440; }
+.toys button:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+.toys button:disabled { opacity: 0.5; cursor: default; transform: none; }
+
+/* }}} */
+
+@media (min-width: 520px) {
+	.app { padding-top: max(20px, env(safe-area-inset-top)); padding-bottom: max(20px, env(safe-area-inset-bottom)); max-height: 960px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.toys button { transition: none; }
+	.toys button:active { transform: none; }
+	.room .bubble { animation: none; }
+}

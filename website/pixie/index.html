@@ -1,0 +1,54 @@
+<!doctype html>
+<!-- Pixie on your phone: play with Pixie in pixel art. Installs like an app (manifest + sw.js) and works offline. -->
+<html lang="en" data-i18n-title="pixie.title">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pixie · Play with Pixie</title>
+  <meta name="description" content="Play with Pixie, the dog from Pixie Code, on your phone. Works offline.">
+  <meta name="theme-color" content="#1A1625">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Pixie">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" href="icon-192.png" type="image/png">
+  <link rel="stylesheet" href="pixie.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <a class="back" href="../" data-i18n="pixie.back" data-i18n-aria="pixie.backLabel" aria-label="Back to the Pixie Code website">← Pixie Code</a>
+    <p class="treats"><span aria-hidden="true">🦴</span> <span id="treats" aria-live="polite">Treats today: 0</span></p>
+    <button class="lang-toggle" id="lang-toggle" type="button" title="Ver en español" aria-label="Ver en español">ES</button>
+  </header>
+
+  <main class="room stage" id="stage" aria-label="Pixie's room" data-i18n-aria="pixie.room">
+    <span class="window" aria-hidden="true"></span>
+    <span class="frame" aria-hidden="true"></span>
+    <span class="floor" aria-hidden="true"></span>
+    <span class="rug" aria-hidden="true"></span>
+    <p class="hint" data-i18n="pixie.hint">Tap Pixie to pet her</p>
+    <canvas id="pixie" width="238" height="182" tabindex="0" role="button" aria-label="Pixie the dog. Tap to pet her." data-i18n-aria="pixie.pixie"></canvas>
+  </main>
+
+  <nav class="toys" role="group" aria-label="Play with Pixie" data-i18n-aria="hero.play">
+    <button type="button" data-play="ball"><span class="icon" aria-hidden="true">🎾</span><span data-i18n="toy.ball">Ball</span></button>
+    <button type="button" data-play="treat"><span class="icon" aria-hidden="true">🦴</span><span data-i18n="toy.treat">Treat</span></button>
+    <button type="button" data-play="trick"><span class="icon" aria-hidden="true">✨</span><span data-i18n="toy.trick">Trick</span></button>
+    <button type="button" data-play="nap"><span class="icon" aria-hidden="true">💤</span><span data-i18n="toy.nap">Nap</span></button>
+    <button type="button" data-play="butterfly"><span class="icon" aria-hidden="true">🦋</span><span data-i18n="toy.butterfly">Butterfly</span></button>
+    <button type="button" data-play="dance"><span class="icon" aria-hidden="true">💃</span><span data-i18n="toy.dance">Dance</span></button>
+    <button type="button" data-play="hide"><span class="icon" aria-hidden="true">🙈</span><span data-i18n="toy.hide">Hide and seek</span></button>
+  </nav>
+
+</div>
+
+<script src="../i18n.js"></script>
+<script src="../assets/pixie-sprites.js"></script>
+<script src="../pixie-games.js"></script>
+<script src="pixie.js"></script>
+</body>
+</html>

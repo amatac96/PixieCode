@@ -62,6 +62,9 @@
         <button data-play="treat" data-i18n="play.treat">🦴 Give a treat</button>
         <button data-play="trick" data-i18n="play.trick">✨ Do a trick</button>
         <button data-play="nap" data-i18n="play.nap">💤 Take a nap</button>
+        <button data-play="butterfly" data-i18n="play.butterfly">🦋 Chase the butterfly</button>
+        <button data-play="dance" data-i18n="play.dance">💃 Dance</button>
+        <button data-play="hide" data-i18n="play.hide">🙈 Hide and seek</button>
       </div>
     </div>
   </section>
@@ -178,6 +181,37 @@
   </section>
   <!-- }}} -->
 
+  <!-- {{{ phone -->
+  <section id="phone" class="section">
+    <h2 data-i18n="phone.title">Pixie on your phone</h2>
+    <p class="section-lead" data-i18n="phone.lead">Take Pixie with you: play with her on your phone, even offline. Add her to your home screen and she opens like an app.</p>
+
+    <div class="phone-promo">
+      <div class="phone-frame reveal" aria-hidden="true">
+        <div class="phone-screen">
+          <span class="phone-notch"></span>
+          <canvas id="phone-pixie" width="102" height="78"></canvas>
+          <span class="phone-floor"></span>
+          <span class="phone-keys"><i>🎾</i><i>🦴</i><i>🦋</i><i>💃</i></span>
+        </div>
+      </div>
+      <div class="phone-steps">
+        <article class="card reveal">
+          <div class="card-icon">🍎</div>
+          <h3>iPhone</h3>
+          <p data-i18n-html="phone.ios">Open it in <b>Safari</b>, tap <b>Share</b>, then <b>Add to Home Screen</b>.</p>
+        </article>
+        <article class="card reveal">
+          <div class="card-icon">🤖</div>
+          <h3>Android</h3>
+          <p data-i18n-html="phone.android">Open it in <b>Chrome</b>, tap the menu <b>⋮</b>, then <b>Install app</b>.</p>
+        </article>
+        <a class="button primary phone-open" href="pixie/" data-i18n="phone.open">Open Pixie</a>
+      </div>
+    </div>
+  </section>
+  <!-- }}} -->
+
   <!-- {{{ community -->
   <section id="community" class="section community">
     <h2 data-i18n="community.title">Say hi to Pixie</h2>
@@ -212,6 +246,7 @@
 <script src="i18n.js"></script>
 <script src="neurons.js"></script>
 <script src="assets/pixie-sprites.js"></script>
+<script src="pixie-games.js"></script>
 <script src="main.js"></script>
 </body>
 </html>
