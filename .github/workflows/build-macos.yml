@@ -29,6 +29,10 @@ env:
   SHOULD_BUILD_CLI: 'no'
   SHOULD_BUILD_REH: 'no'
   SHOULD_BUILD_REH_WEB: 'no'
+  # macOS only installs updates for apps signed with an Apple Developer ID. Without
+  # the certificate the built-in updater would stay on "Downloading" forever, so it
+  # is turned off and Pixie Code checks latest.json itself and offers the download.
+  DISABLE_UPDATE: ${{ secrets.CERTIFICATE_OSX_P12_DATA == '' && 'yes' || 'no' }}
 
 jobs:
   build:

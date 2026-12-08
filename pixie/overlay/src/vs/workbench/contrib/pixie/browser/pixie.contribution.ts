@@ -8,7 +8,7 @@
 // Loaded by workbench.common.main.ts (patches/user/pixie-workbench.patch).
 
 import './media/pixie.css';
-import './pixieUpdates.js';
+import { PIXIE_UPDATES_CHECK_SETTING, PixieUpdateCheck } from './pixieUpdates.js';
 import { PIXIE_WHATS_NEW_SETTING, PixieWhatsNew } from './pixieWhatsNew.js';
 import { language } from '../../../../base/common/platform.js';
 import { Action2, ISubmenuItem, MenuId, MenuRegistry, registerAction2 } from '../../../../platform/actions/common/actions.js';
@@ -51,6 +51,11 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			type: 'boolean',
 			default: true,
 			description: pixieText('settings.encouragement')
+		},
+		[PIXIE_UPDATES_CHECK_SETTING]: {
+			type: 'boolean',
+			default: true,
+			description: pixieText('settings.updatesCheck')
 		},
 		[PIXIE_WHATS_NEW_SETTING]: {
 			type: 'boolean',
@@ -330,4 +335,5 @@ registerWorkbenchContribution2(PixieFirstRun.ID, PixieFirstRun, WorkbenchPhase.E
 
 registerWorkbenchContribution2(PixieMascot.ID, PixieMascot, WorkbenchPhase.AfterRestored);
 registerWorkbenchContribution2(PixieWhatsNew.ID, PixieWhatsNew, WorkbenchPhase.AfterRestored);
+registerWorkbenchContribution2(PixieUpdateCheck.ID, PixieUpdateCheck, WorkbenchPhase.Eventually);
 registerWorkbenchContribution2(PixieWalkMode.ID, PixieWalkMode, WorkbenchPhase.AfterRestored);

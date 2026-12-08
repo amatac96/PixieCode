@@ -1,5 +1,27 @@
 [
 	{
+		"version": "0.2.3",
+		"date": "2026-12-08",
+		"en": {
+			"new": [
+				"On Mac, Pixie Code checks for new versions by itself and tells you when one is out, with a button to download it. You can turn it off in Settings (pixie.updates.check)."
+			],
+			"improved": [],
+			"fixed": [
+				"Mac: Check for Updates no longer gets stuck on \"Downloading\". Until Pixie Code is signed with an Apple certificate, Macs update by downloading the new version."
+			]
+		},
+		"es": {
+			"new": [
+				"En Mac, Pixie Code revisa solo si hay versiones nuevas y te avisa cuando sale una, con un botón para descargarla. Se puede apagar en Configuración (pixie.updates.check)."
+			],
+			"improved": [],
+			"fixed": [
+				"Mac: Buscar actualizaciones ya no se queda en \"Descargando\". Mientras Pixie Code no esté firmado con un certificado de Apple, en Mac se actualiza descargando la versión nueva."
+			]
+		}
+	},
+	{
 		"version": "0.2.2",
 		"date": "2026-12-08",
 		"en": {
