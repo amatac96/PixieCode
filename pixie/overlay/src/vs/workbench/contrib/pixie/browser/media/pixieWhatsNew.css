@@ -1,0 +1,90 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) The Pixie Code contributors. All rights reserved.
+ *  Licensed under the MIT License. See LICENSE in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+/* Pixie Code: the "What's New" dialog */
+
+.monaco-dialog-box.pixie-whats-new {
+	width: 480px;
+	max-width: calc(100vw - 40px);
+}
+
+.monaco-dialog-box.pixie-whats-new .dialog-message-row > .dialog-icon {
+	display: none;
+}
+
+.monaco-dialog-box.pixie-whats-new .dialog-message {
+	justify-content: center;
+	font-size: 20px;
+	font-weight: 700;
+}
+
+.monaco-dialog-box.pixie-whats-new .dialog-message-body {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	width: 100%;
+}
+
+.monaco-dialog-box.pixie-whats-new .pixie-whats-new-pixie {
+	image-rendering: pixelated;
+	margin: 2px 0 6px;
+}
+
+.monaco-dialog-box.pixie-whats-new .pixie-whats-new-version {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.monaco-dialog-box.pixie-whats-new .pixie-whats-new-number {
+	padding: 2px 10px;
+	border-radius: 999px;
+	background: #F472B6;
+	color: #2A1B4A;
+	font-weight: 700;
+	font-family: var(--monaco-monospace-font);
+}
+
+.monaco-dialog-box.pixie-whats-new .pixie-whats-new-channel {
+	padding: 2px 8px;
+	border-radius: 999px;
+	border: 1px solid #F472B6;
+	color: #F472B6;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.monaco-dialog-box.pixie-whats-new .pixie-whats-new-meta {
+	margin: 6px 0 4px;
+	color: var(--vscode-descriptionForeground);
+	font-size: 12px;
+}
+
+.monaco-dialog-box.pixie-whats-new .pixie-whats-new-notes {
+	align-self: stretch;
+	max-height: 46vh;
+	overflow-y: auto;
+	text-align: left;
+}
+
+.monaco-dialog-box.pixie-whats-new .pixie-whats-new-section {
+	margin: 14px 0 4px;
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--vscode-foreground);
+}
+
+.monaco-dialog-box.pixie-whats-new .pixie-whats-new-notes ul {
+	margin: 0;
+	padding-left: 18px;
+}
+
+.monaco-dialog-box.pixie-whats-new .pixie-whats-new-notes li {
+	margin: 4px 0;
+	line-height: 1.45;
+	color: var(--vscode-foreground);
+}

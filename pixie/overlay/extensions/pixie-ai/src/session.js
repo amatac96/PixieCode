@@ -135,22 +135,23 @@ class ChatSession {
 	 * @param {string} text what the user typed
 	 * @param {{ label: string, prompt: string } | undefined} editorContext the active file and selection
 	 * @param {Attachment[]} [attachments] files the user attached
+	 * @returns {Promise<boolean>} whether the message went to the model (attachments used)
 	 */
 	async send(text, editorContext, attachments = []) {
 		if (this.busy) {
-			return;
+			return false;
 		}
 
 		const provider = String(vscode.workspace.getConfiguration('pixie.ai').get('provider') || '');
 
 		// Pixie's own / commands (Claude Code's interactive ones don't exist in its print mode)
 		if (await this.slashCommand(text.trim(), provider)) {
-			return;
+			return false;
 		}
 
 		if (!provider) {
 			this.post({ type: 'needsSetup' });
-			return;
+			return false;
 		}
 
 		const turnId = `turn-${this.nextId++}`;
@@ -188,6 +189,7 @@ class ChatSession {
 			this.post({ type: 'assistantEnd', id: turnId });
 			this.post({ type: 'busy', busy: false });
 		}
+		return true;
 	}
 
 	// {{{ / commands
@@ -442,15 +444,24 @@ class ChatSession {
 			prompt = `${prompt}\n\nAttached files (read them with the Read tool):\n${paths.map(file => `- ${file}`).join('\n')}`;
 		}
 
-		const { sessionId, isError, result } = await claudeCodeTurn({
-			prompt,
-			addDirs,
-			sessionId: this.claudeCodeSession,
-			cwd: folder ? folder.uri.fsPath : os.homedir(),
-			signal,
-			onText: text => this.post({ type: 'text', id: turnId, text }),
-			onTool: (name, input) => this.post({ type: 'tool', id: turnId, toolId: `cc-${this.nextId++}`, label: t('tool.claudeCode', describeClaudeCodeTool(name, input)), status: 'done' })
-		});
+		let turn;
+		try {
+			turn = await claudeCodeTurn({
+				prompt,
+				addDirs,
+				sessionId: this.claudeCodeSession,
+				cwd: folder ? folder.uri.fsPath : os.homedir(),
+				signal,
+				onText: text => this.post({ type: 'text', id: turnId, text }),
+				onTool: (name, input) => this.post({ type: 'tool', id: turnId, toolId: `cc-${this.nextId++}`, label: t('tool.claudeCode', describeClaudeCodeTool(name, input)), status: 'done' })
+			});
+		} finally {
+			// the copies were only for this turn (screenshots, PDFs): don't leave them in temp
+			for (const dir of addDirs) {
+				fs.rmSync(dir, { recursive: true, force: true });
+			}
+		}
+		const { sessionId, isError, result } = turn;
 		this.claudeCodeSession = sessionId;
 		if (isError) {
 			this.post({ type: 'error', id: turnId, text: t('chat.error', result || 'Claude Code') });

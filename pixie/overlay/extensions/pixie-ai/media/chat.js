@@ -295,6 +295,14 @@
 				renderWelcome();
 				break;
 
+			case 'attachmentsCleared':
+				for (const id of message.ids || []) {
+					attached.get(id)?.remove();
+					attached.delete(id);
+				}
+				attachmentsEl.hidden = attached.size === 0;
+				break;
+
 			case 'attachmentAdded': {
 				const chip = attachmentChip(message, true);
 				attached.set(message.id, chip);

@@ -1,0 +1,66 @@
+[
+	{
+		"version": "0.2.1",
+		"date": "2026-12-08",
+		"en": {
+			"new": [
+				"What's New: after every update Pixie Code shows what changed. Open it any time from Help > What's New in Pixie Code."
+			],
+			"improved": [
+				"Updates show up as soon as they are published, instead of waiting five days."
+			],
+			"fixed": [
+				"Pixie AI: allowing it to read a folder outside the project no longer allows its subfolders too, and a project's settings can no longer change what Pixie AI may do without asking.",
+				"Pixie AI: attachments stay in sync between the tab and the side bar, are kept when a message isn't sent, and Claude Code's copies are deleted after use.",
+				"Pixie AI: the \"connect an AI\" prompt shows up when the chat opens from a command.",
+				"Servers: taking a key off a server can never empty the server's list of keys, and two servers with the same name get different terminal shortcuts."
+			]
+		},
+		"es": {
+			"new": [
+				"Novedades: después de cada actualización, Pixie Code te muestra qué cambió. Ábrelas cuando quieras desde Ayuda > Novedades de Pixie Code."
+			],
+			"improved": [
+				"Las actualizaciones aparecen en cuanto se publican, en lugar de esperar cinco días."
+			],
+			"fixed": [
+				"Pixie AI: permitir que lea una carpeta fuera del proyecto ya no permite también sus subcarpetas, y la configuración de un proyecto ya no puede cambiar lo que Pixie AI hace sin preguntar.",
+				"Pixie AI: los adjuntos quedan iguales en la pestaña y en la barra lateral, se conservan si un mensaje no se envía, y las copias de Claude Code se borran después de usarlas.",
+				"Pixie AI: el aviso para conectar una IA aparece cuando el chat se abre desde un comando.",
+				"Servidores: quitar una llave de un servidor nunca puede vaciar su lista de llaves, y dos servidores con el mismo nombre reciben atajos de terminal distintos."
+			]
+		}
+	},
+	{
+		"version": "0.2.0",
+		"date": "2026-12-08",
+		"en": {
+			"new": [
+				"Pixie AI: attach images, PDFs and text files with the + button, by pasting or by dropping them.",
+				"Pixie AI can read files outside the open folder, like your Desktop, after asking you.",
+				"Pixie AI opens as a tab next to your code. Your question stays at the top while you scroll the answer.",
+				"Three new games with Pixie: chase the butterfly, dance, and hide and seek.",
+				"Pixie on your phone: play with her on the website, and add her to your home screen."
+			],
+			"improved": [
+				"Pixie Code has its own version number, shown in Help > About next to the VS Code version it is based on.",
+				"Servers: every server gets its own SSH key, and removing a server can remove its key too."
+			],
+			"fixed": []
+		},
+		"es": {
+			"new": [
+				"Pixie AI: adjunta imágenes, PDFs y archivos de texto con el botón +, pegándolos o arrastrándolos.",
+				"Pixie AI puede leer archivos fuera de la carpeta abierta, como tu Escritorio, después de preguntarte.",
+				"Pixie AI se abre como pestaña junto a tu código. Tu pregunta se queda arriba mientras lees la respuesta.",
+				"Tres juegos nuevos con Pixie: atrapar la mariposa, bailar y jugar a las escondidas.",
+				"Pixie en tu celular: juega con ella en la página web y agrégala a tu pantalla de inicio."
+			],
+			"improved": [
+				"Pixie Code tiene su propio número de versión, que aparece en Ayuda > Acerca de junto a la versión de VS Code en que se basa.",
+				"Servidores: cada servidor tiene su propia llave SSH, y al quitar un servidor puedes quitar también su llave."
+			],
+			"fixed": []
+		}
+	}
+]

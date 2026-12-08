@@ -100,7 +100,7 @@ registerAction2(class extends Action2 {
 			}
 			if (compareVersions(latestVersion, current) > 0) {
 				progress.close();
-				notificationService.prompt(Severity.Info, pixieText('updates.available', latest.pixieVersion || latestVersion, shown), [{
+				notificationService.prompt(Severity.Info, pixieText('updates.available', latest.pixieVersion && latest.pixieVersion !== shown ? latest.pixieVersion : latestVersion, latest.pixieVersion && latest.pixieVersion !== shown ? shown : current), [{
 					label: pixieText('updates.download'),
 					run: () => openerService.open(URI.parse(downloadUrl), { openExternal: true })
 				}]);

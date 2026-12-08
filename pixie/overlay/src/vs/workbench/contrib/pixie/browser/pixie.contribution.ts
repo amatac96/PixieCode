@@ -9,6 +9,7 @@
 
 import './media/pixie.css';
 import './pixieUpdates.js';
+import { PIXIE_WHATS_NEW_SETTING, PixieWhatsNew } from './pixieWhatsNew.js';
 import { language } from '../../../../base/common/platform.js';
 import { Action2, ISubmenuItem, MenuId, MenuRegistry, registerAction2 } from '../../../../platform/actions/common/actions.js';
 import { ICommandService } from '../../../../platform/commands/common/commands.js';
@@ -45,6 +46,11 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			type: 'boolean',
 			default: true,
 			description: pixieText('settings.encouragement')
+		},
+		[PIXIE_WHATS_NEW_SETTING]: {
+			type: 'boolean',
+			default: true,
+			description: pixieText('settings.whatsNew')
 		},
 		[PIXIE_WALK_MODE_SETTING]: {
 			type: 'boolean',
@@ -318,4 +324,5 @@ registerWorkbenchContribution2(PixieFirstRun.ID, PixieFirstRun, WorkbenchPhase.E
 // }}}
 
 registerWorkbenchContribution2(PixieMascot.ID, PixieMascot, WorkbenchPhase.AfterRestored);
+registerWorkbenchContribution2(PixieWhatsNew.ID, PixieWhatsNew, WorkbenchPhase.AfterRestored);
 registerWorkbenchContribution2(PixieWalkMode.ID, PixieWalkMode, WorkbenchPhase.AfterRestored);

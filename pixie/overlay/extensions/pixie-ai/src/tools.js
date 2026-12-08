@@ -174,15 +174,19 @@ async function allowOutside(target, access, context) {
 	if (access === 'write') {
 		return; // write_file / edit_file always show the change for approval
 	}
+	// an approval covers that one folder (not its subfolders), and never the whole home folder or a drive
 	const folder = path.dirname(target.uri.fsPath).toLowerCase();
-	if (mode === 'allow' || [...context.allowedOutside].some(allowed => folder === allowed || folder.startsWith(allowed + path.sep))) {
+	if (mode === 'allow' || context.allowedOutside.has(folder)) {
 		return;
 	}
 	const approved = await context.approve({ kind: 'read', title: t('tool.readOutside'), detail: target.uri.fsPath });
 	if (!approved) {
 		throw new Error('The user did not allow reading this path. Ask them before trying again.');
 	}
-	context.allowedOutside.add(folder);
+	const broad = folder === os.homedir().toLowerCase() || path.parse(folder).root.toLowerCase() === folder;
+	if (!broad) {
+		context.allowedOutside.add(folder);
+	}
 }
 
 /** Current text of a file, including unsaved changes in an open editor. Undefined if it does not exist. */

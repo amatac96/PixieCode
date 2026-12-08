@@ -29,9 +29,9 @@ const PIXIE_REPOSITORY = 'https://github.com/amatac96/PixieCode';
 export function pixieVersionInfo(): { pixie: string; channel: string; vscode: string } {
 	const info = product as unknown as { pixieVersion?: string; pixieChannel?: string; vscodeVersion?: string };
 	return {
-		pixie: info.pixieVersion ?? product.version,
-		channel: info.pixieChannel ?? '',
-		vscode: info.vscodeVersion ?? product.version.split('.').slice(0, 2).join('.')
+		pixie: info.pixieVersion || product.version,
+		channel: info.pixieChannel || '',
+		vscode: info.vscodeVersion || product.version.split('.').slice(0, 2).join('.')
 	};
 }
 

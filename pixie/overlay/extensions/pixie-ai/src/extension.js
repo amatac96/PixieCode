@@ -45,6 +45,9 @@ class ChatViewProvider {
 		/** @type {{ type: string, [key: string]: any }[]} */
 		this.transcript = [];
 		this.busy = false;
+		/** The last "connect an AI" prompt, for a chat that opens after it was posted */
+		/** @type {{ type: string, [key: string]: any } | undefined} */
+		this.needsSetup = undefined;
 		this.session = new ChatSession(context, message => this.post(message));
 		/** Files attached to the message being written, by id. */
 		/** @type {Map<string, import('./files').Attachment>} */
@@ -75,6 +78,11 @@ class ChatViewProvider {
 
 	/** @param {{ type: string, [key: string]: any }} message */
 	post(message) {
+		if (message.type === 'needsSetup') {
+			this.needsSetup = message;
+		} else if (message.type === 'userMessage' || message.type === 'state') {
+			this.needsSetup = undefined;
+		}
 		if (message.type === 'clear') {
 			this.transcript = [];
 		} else if (message.type === 'busy') {
@@ -142,14 +150,23 @@ class ChatViewProvider {
 						webview.postMessage(earlier);
 					}
 					webview.postMessage({ type: 'busy', busy: this.busy });
+					if (this.needsSetup) {
+						webview.postMessage(this.needsSetup);
+					}
 					break;
 				case 'send': {
-					const ids = Array.isArray(message.attachments) ? message.attachments.map(String) : [];
+					const ids = Array.isArray(message.attachments) ? message.attachments.map(String).filter((/** @type {string} */ id) => this.attachments.has(id)) : [];
 					const attachments = ids.map(id => this.attachments.get(id)).filter(a => a !== undefined);
+					// the chips go away in every open chat (tab and side bar)
+					this.post({ type: 'attachmentsCleared', ids });
+					const sent = await this.session.send(String(message.text || ''), currentEditorContext(), /** @type {import('./files').Attachment[]} */ (attachments));
 					for (const id of ids) {
+						const attachment = this.attachments.get(id);
 						this.attachments.delete(id);
+						if (!sent && attachment) {
+							this.addAttachment(attachment); // not sent: give them back
+						}
 					}
-					await this.session.send(String(message.text || ''), currentEditorContext(), /** @type {import('./files').Attachment[]} */ (attachments));
 					break;
 				}
 				case 'attach': {
@@ -178,6 +195,7 @@ class ChatViewProvider {
 					break;
 				case 'removeAttachment':
 					this.attachments.delete(String(message.id));
+					this.post({ type: 'attachmentsCleared', ids: [String(message.id)] });
 					break;
 				case 'stop':
 					this.session.stop();

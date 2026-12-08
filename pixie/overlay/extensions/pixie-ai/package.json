@@ -21,7 +21,15 @@
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": "limited",
-      "description": "%untrusted%"
+      "description": "%untrusted%",
+      "restrictedConfigurations": [
+        "pixie.ai.outsideFolder",
+        "pixie.ai.autoApproveEdits",
+        "pixie.ai.autoApproveCommands",
+        "pixie.ai.claudeCode.permissionMode",
+        "pixie.ai.claudeCode.path",
+        "pixie.ai.openai.baseUrl"
+      ]
     },
     "virtualWorkspaces": false
   },
@@ -251,7 +259,8 @@
         "pixie.ai.claudeCode.path": {
           "type": "string",
           "default": "",
-          "markdownDescription": "%setting.claudeCodePath%"
+          "markdownDescription": "%setting.claudeCodePath%",
+          "scope": "application"
         },
         "pixie.ai.claudeCode.model": {
           "type": "string",
@@ -268,7 +277,8 @@
             "manual",
             "bypassPermissions"
           ],
-          "markdownDescription": "%setting.claudeCodePermissionMode%"
+          "markdownDescription": "%setting.claudeCodePermissionMode%",
+          "scope": "application"
         },
         "pixie.ai.gemini.model": {
           "type": "string",
@@ -288,12 +298,14 @@
         "pixie.ai.autoApproveEdits": {
           "type": "boolean",
           "default": false,
-          "markdownDescription": "%setting.autoApproveEdits%"
+          "markdownDescription": "%setting.autoApproveEdits%",
+          "scope": "application"
         },
         "pixie.ai.autoApproveCommands": {
           "type": "boolean",
           "default": false,
-          "markdownDescription": "%setting.autoApproveCommands%"
+          "markdownDescription": "%setting.autoApproveCommands%",
+          "scope": "application"
         },
         "pixie.ai.outsideFolder": {
           "type": "string",
@@ -308,7 +320,8 @@
             "%setting.outsideFolder.allow%",
             "%setting.outsideFolder.never%"
           ],
-          "markdownDescription": "%setting.outsideFolder%"
+          "markdownDescription": "%setting.outsideFolder%",
+          "scope": "application"
         }
       }
     },

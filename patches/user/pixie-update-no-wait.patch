@@ -1,0 +1,13 @@
+diff --git a/src/vs/platform/update/common/update.config.contribution.ts b/src/vs/platform/update/common/update.config.contribution.ts
+index 7fe254b..1e3835e 100644
+--- a/src/vs/platform/update/common/update.config.contribution.ts
++++ b/src/vs/platform/update/common/update.config.contribution.ts
+@@ -65,7 +65,7 @@ configurationRegistry.registerConfiguration({
+ 		},
+ 		'update.minReleaseAge': {
+ 			type: 'integer',
+-			default: 120,
++			default: 0, // Pixie Code: offer updates as soon as they are published
+ 			scope: ConfigurationScope.APPLICATION,
+ 			description: localize('update.cooldown', "Control how old an update need to be before installing it (in hours)."),
+ 		},

@@ -44,6 +44,19 @@ if [[ $( gh release view "${RELEASE_VERSION}" --repo "${ASSETS_REPOSITORY}" 2>&1
 
     RELEASE_NOTES=$( gh release view "${RELEASE_VERSION}" --repo "${ASSETS_REPOSITORY}" --json "body" --jq ".body" )
 
+    # Pixie Code: the version's notes from pixie/whats-new.json (the same the app shows
+    # in What's New), in English, with the Spanish ones folded below
+    WHATS_NEW=$( jq -r --arg v "${PIXIE_VERSION}" '
+      def section(title; items): if (items | length) > 0 then "### " + title + "\n" + (items | map("- " + .) | join("\n")) else empty end;
+      .[] | select(.version == $v) |
+        ([section("New"; .en.new), section("Improved"; .en.improved), section("Fixed"; .en.fixed)] | join("\n\n"))
+        + "\n\n<details><summary>Novedades en español</summary>\n\n"
+        + ([section("Nuevo"; .es.new), section("Mejorado"; .es.improved), section("Corregido"; .es.fixed)] | join("\n\n"))
+        + "\n\n</details>"' pixie/whats-new.json )
+    if [[ -n "${WHATS_NEW}" ]]; then
+      RELEASE_NOTES="${WHATS_NEW}"$'\n\n'"${RELEASE_NOTES}"
+    fi
+
     replace "s|@@APP_NAME@@|${APP_NAME}|g" release_notes.md
     replace "s|@@APP_NAME_LC@@|${APP_NAME_LC}|g" release_notes.md
     replace "s|@@APP_NAME_QUALITY@@|${APP_NAME}|g" release_notes.md
@@ -52,7 +65,9 @@ if [[ $( gh release view "${RELEASE_VERSION}" --repo "${ASSETS_REPOSITORY}" 2>&1
     replace "s|@@MS_TAG@@|${MS_TAG}|g" release_notes.md
     replace "s|@@MS_URL@@|https://code.visualstudio.com/updates/v$( echo "${MS_TAG//./_}" | cut -d'_' -f 1,2 )|g" release_notes.md
     replace "s|@@QUALITY@@||g" release_notes.md
-    replace "s|@@RELEASE_NOTES@@|${RELEASE_NOTES//$'\n'/\\n}|g" release_notes.md
+    # jq, not sed: the notes may contain characters sed treats specially
+    jq -Rrs --arg notes "${RELEASE_NOTES}" 'gsub("@@RELEASE_NOTES@@"; $notes)' release_notes.md > release_notes.md.tmp
+    mv release_notes.md.tmp release_notes.md
     replace "s|@@VERSION@@|${VERSION}|g" release_notes.md
     replace "s|@@PIXIE_VERSION@@|${PIXIE_VERSION}|g" release_notes.md
     replace "s|@@PIXIE_CHANNEL@@|${PIXIE_CHANNEL:-stable}|g" release_notes.md

@@ -55,9 +55,9 @@ const blockStart = host => `# >>> Pixie Code ${host.id}`;
 /** @param {Host} host */
 const blockEnd = host => `# <<< Pixie Code ${host.id}`;
 
-/** The alias for terminals: `ssh pixie-<label>`. @param {Host} host */
+/** The alias for terminals, like the key's name: `ssh pixie-<label>-<id>`. @param {Host} host */
 function aliasFor(host) {
-	return path.basename(keyPathFor(host)).replace(/-[a-z0-9]{1,6}$/i, '');
+	return path.basename(keyPathFor(host));
 }
 
 /** Adds (or replaces) the server's block in ~/.ssh/config. @param {Host} host @param {string} keyFile */
@@ -112,7 +112,9 @@ function removeConfigBlock(host) {
  */
 function removeFromServer(host, publicKey) {
 	const key = ssh.shellQuote(publicKey);
-	return ssh.run(host, `umask 077; f=~/.ssh/authorized_keys; if [ -f "$f" ]; then grep -vxF ${key} "$f" > "$f.pixie-tmp" || true; cat "$f.pixie-tmp" > "$f"; rm -f "$f.pixie-tmp"; fi; echo removed`);
+	// grep exits 0 (lines left) or 1 (none left); anything else means it failed, and then
+	// the file is left alone instead of being emptied
+	return ssh.run(host, `umask 077; f=~/.ssh/authorized_keys; t="$f.pixie-tmp"; if [ -f "$f" ]; then grep -vxF ${key} "$f" > "$t"; rc=$?; if [ $rc -le 1 ] && [ -f "$t" ]; then cat "$t" > "$f"; fi; rm -f "$t"; [ $rc -le 1 ] || exit 1; fi; echo removed`);
 }
 
 module.exports = { keyPathFor, isPixieKey, createKey, deleteKeyFiles, writeConfigBlock, removeConfigBlock, removeFromServer, aliasFor };

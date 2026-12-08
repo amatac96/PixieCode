@@ -335,10 +335,14 @@ function activate(context) {
 		const host = await askHost(existing);
 		if (host) {
 			await setHosts(context, getHosts(context).map(h => h.id === host.id ? host : h));
-			if (host.pixieKey) {
-				keys.writeConfigBlock(host, host.pixieKey);
-			} else if (existing.pixieKey) {
-				keys.removeConfigBlock(existing);
+			try {
+				if (host.pixieKey) {
+					keys.writeConfigBlock(host, host.pixieKey);
+				} else if (existing.pixieKey) {
+					keys.removeConfigBlock(existing);
+				}
+			} catch (error) {
+				vscode.window.showWarningMessage(errorText(error));
 			}
 			tree.homes.delete(host.id);
 			tree.refresh();
