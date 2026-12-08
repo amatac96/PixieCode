@@ -67,6 +67,8 @@ const en = {
 	// Mascot
 	'mascot.aria': 'Pixie, your code companion',
 	'mascot.hide': 'Hide Pixie',
+	'mascot.loading': "Almost there! I'm getting your things ready.",
+	'settings.welcome': 'Pixie runs in to greet you when Pixie Code opens.',
 	'mascot.hello.morning': 'Good morning! Ready to code?',
 	'mascot.hello.afternoon': 'Hi! Let\'s build something great.',
 	'mascot.hello.evening': 'Good evening! I\'m right here with you.',
@@ -191,6 +193,8 @@ const es: Partial<Record<PixieStringKey, string>> = {
 
 	'mascot.aria': 'Pixie, tu compañera de código',
 	'mascot.hide': 'Ocultar a Pixie',
+	'mascot.loading': '¡Ya casi! Estoy acomodando tus cosas.',
+	'settings.welcome': 'Pixie llega corriendo a saludarte cuando abres Pixie Code.',
 	'mascot.hello.morning': '¡Buenos días! ¿Listo para programar?',
 	'mascot.hello.afternoon': '¡Hola! Vamos a crear algo genial.',
 	'mascot.hello.evening': '¡Buenas tardes! Aquí estoy contigo.',

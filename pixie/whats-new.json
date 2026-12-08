@@ -1,5 +1,23 @@
 [
 	{
+		"version": "0.2.2",
+		"date": "2026-12-08",
+		"en": {
+			"new": [
+				"Pixie runs in to greet you every time Pixie Code opens, then sits in her corner. If the window takes a while to load, she lets you know. You can turn it off in Settings (pixie.mascot.welcome)."
+			],
+			"improved": [],
+			"fixed": []
+		},
+		"es": {
+			"new": [
+				"Pixie llega corriendo a saludarte cada vez que abres Pixie Code y luego se sienta en su esquina. Si la ventana tarda en cargar, te avisa. Se puede apagar en Configuración (pixie.mascot.welcome)."
+			],
+			"improved": [],
+			"fixed": []
+		}
+	},
+	{
 		"version": "0.2.1",
 		"date": "2026-12-08",
 		"en": {

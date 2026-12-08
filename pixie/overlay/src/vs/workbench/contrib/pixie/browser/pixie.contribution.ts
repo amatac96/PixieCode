@@ -24,7 +24,7 @@ import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase 
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 import { ILocaleService } from '../../../services/localization/common/locale.js';
 import { pixieText } from '../common/pixieStrings.js';
-import { PIXIE_MASCOT_SETTING, PixieMascot } from './pixieMascot.js';
+import { PIXIE_MASCOT_SETTING, PIXIE_WELCOME_SETTING, PixieMascot } from './pixieMascot.js';
 import { PIXIE_WALK_MODE_MENU_COMMAND, PIXIE_WALK_MODE_SETTING, PixieWalkMode, startPixieTimer } from './pixieWalkMode.js';
 
 const category = { value: pixieText('command.category'), original: 'Pixie' };
@@ -41,6 +41,11 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			type: 'boolean',
 			default: true,
 			description: pixieText('settings.mascot')
+		},
+		[PIXIE_WELCOME_SETTING]: {
+			type: 'boolean',
+			default: true,
+			description: pixieText('settings.welcome')
 		},
 		'pixie.mascot.encouragement': {
 			type: 'boolean',

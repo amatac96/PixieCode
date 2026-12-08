@@ -12,7 +12,7 @@ import { mainWindow } from '../../../../base/browser/window.js';
 import { pixieText } from '../common/pixieStrings.js';
 import { PIXIE_BALL, PIXIE_BUTTERFLY, PIXIE_FRAMES, PIXIE_NOTE, PIXIE_PALETTE, PixieFrame } from './pixieSprites.js';
 
-export type PixieGame = 'pet' | 'ball' | 'treat' | 'trick' | 'nap' | 'butterfly' | 'dance' | 'hide';
+export type PixieGame = 'pet' | 'ball' | 'treat' | 'trick' | 'nap' | 'butterfly' | 'dance' | 'hide' | 'arrive';
 
 export interface IPixiePlayHooks {
 	/** Gives Pixie a treat and returns how many she got today. */
@@ -78,7 +78,10 @@ export class PixiePlayground {
 	/** Plays a game. Resolves when Pixie is back in her corner (or the game was cancelled). */
 	async play(game: PixieGame): Promise<void> {
 		try {
-			await this.puff(this.home());
+			// she runs in on "arrive"; every other game starts with the avatar turning into her
+			if (game !== 'arrive') {
+				await this.puff(this.home());
+			}
 			switch (game) {
 				case 'pet': await this.pet(); break;
 				case 'ball': await this.ball(); break;
@@ -88,6 +91,7 @@ export class PixiePlayground {
 				case 'butterfly': await this.butterfly(); break;
 				case 'dance': await this.dance(); break;
 				case 'hide': await this.hideAndSeek(); break;
+				case 'arrive': await this.arrive(); break;
 			}
 			await this.puff(this.home());
 		} catch (error) {
@@ -168,13 +172,13 @@ export class PixiePlayground {
 		}
 	}
 
-	private async run(from: number, to: number, carry = false): Promise<void> {
+	private async run(from: number, to: number, carry = false, stride = 9): Promise<void> {
 		const faceLeft = to < from;
-		const steps = Math.max(1, Math.round(Math.abs(to - from) / 9));
+		const steps = Math.max(1, Math.round(Math.abs(to - from) / stride));
 		for (let i = 0; i <= steps; i++) {
 			const x = from + (to - from) * i / steps;
 			this.show(carry && i % 2 ? 'catch' : RUN[i % RUN.length], x, faceLeft, i % 2 ? 2 : 0);
-			await this.wait(50);
+			await this.wait(stride > 9 ? 35 : 50);
 		}
 	}
 
@@ -327,6 +331,15 @@ export class PixiePlayground {
 		this.show('happy', start, true);
 		this.say(pixieText('play.hide.found'), start, 1600);
 		await this.loop(['wag', 'happy'], start, true, 6, 230);
+	}
+
+	/** Pixie Code just opened: she runs in from the left to her corner and sits down. */
+	private async arrive(): Promise<void> {
+		const home = this.home();
+		// quick across a wide editor, never more than about two seconds
+		const stride = Math.max(14, Math.ceil((home + SPRITE_WIDTH) / 55));
+		await this.run(-SPRITE_WIDTH, home, false, stride);
+		await this.loop(['stand', 'sit', 'wag', 'sit', 'wag'], home, true, 5, 180);
 	}
 
 	private async treat(): Promise<void> {

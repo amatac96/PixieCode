@@ -18,6 +18,7 @@ import { ICommandService } from '../../../../platform/commands/common/commands.j
 import { ConfigurationTarget, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { IWorkbenchLayoutService, Parts } from '../../../services/layout/browser/layoutService.js';
 import { ITextFileService } from '../../../services/textfile/common/textfiles.js';
@@ -25,6 +26,9 @@ import { pixieText } from '../common/pixieStrings.js';
 import { PixieGame, PixiePlayground } from './pixiePlay.js';
 
 export const PIXIE_MASCOT_SETTING = 'pixie.mascot.enabled';
+export const PIXIE_WELCOME_SETTING = 'pixie.mascot.welcome';
+/** If the window is still loading this long after opening, Pixie says so. */
+const SLOW_START_MS = 4500;
 
 const INK = '#2A1B4A';
 const PINK = '#F472B6';
@@ -152,6 +156,8 @@ export class PixieMascot extends Disposable implements IWorkbenchContribution {
 
 	private root: HTMLElement | undefined;
 	private playground: PixiePlayground | undefined;
+	/** The welcome runs once per window, when Pixie Code opens (not when she is turned back on). */
+	private welcomed = false;
 	private playing = false;
 	private bubble: HTMLElement | undefined;
 	private bubbleDone: ((actionId: string | undefined) => void) | undefined;
@@ -168,6 +174,7 @@ export class PixieMascot extends Disposable implements IWorkbenchContribution {
 		@IContextMenuService private readonly contextMenuService: IContextMenuService,
 		@IStorageService private readonly storageService: IStorageService,
 		@ICommandService private readonly commandService: ICommandService,
+		@IExtensionService private readonly extensionService: IExtensionService,
 	) {
 		super();
 
@@ -292,17 +299,49 @@ export class PixieMascot extends Disposable implements IWorkbenchContribution {
 		}));
 
 		// Say hello once a day
-		const today = new Date().toDateString();
-		if (this.storageService.get(GREETING_STORAGE_KEY, StorageScope.APPLICATION) !== today) {
+		const greet = () => {
+			const today = new Date().toDateString();
+			if (this.storageService.get(GREETING_STORAGE_KEY, StorageScope.APPLICATION) === today) {
+				return;
+			}
 			this.storageService.store(GREETING_STORAGE_KEY, today, StorageScope.APPLICATION, StorageTarget.MACHINE);
-			const greetTimer = setTimeout(() => {
-				const hour = new Date().getHours();
-				const greeting = hour < 5 ? 'mascot.hello.night' : hour < 12 ? 'mascot.hello.morning' : hour < 19 ? 'mascot.hello.afternoon' : hour < 22 ? 'mascot.hello.evening' : 'mascot.hello.night';
-				this.say(pixieText(greeting), { timeout: 6000 });
-				this.cheer();
-			}, 2500);
+			const hour = new Date().getHours();
+			const greeting = hour < 5 ? 'mascot.hello.night' : hour < 12 ? 'mascot.hello.morning' : hour < 19 ? 'mascot.hello.afternoon' : hour < 22 ? 'mascot.hello.evening' : 'mascot.hello.night';
+			this.say(pixieText(greeting), { timeout: 6000 });
+			this.cheer();
+		};
+
+		// The welcome: when Pixie Code opens, she runs in to her corner while the
+		// window finishes loading (it never makes the editor wait)
+		const reducedMotion = !!root.closest('.monaco-reduce-motion') || !!mainWindow.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+		const welcome = !this.welcomed && this.configurationService.getValue<boolean>(PIXIE_WELCOME_SETTING) !== false && !reducedMotion;
+		this.welcomed = true;
+		if (!welcome) {
+			const greetTimer = setTimeout(greet, 2500);
 			store.add(toDisposable(() => clearTimeout(greetTimer)));
+			return;
 		}
+
+		root.classList.add('away'); // no avatar until she has arrived
+		let loaded = false;
+		this.extensionService.whenInstalledExtensionsRegistered().then(() => loaded = true);
+		const slowTimer = setTimeout(() => {
+			if (!loaded && this.root === root) {
+				this.say(pixieText('mascot.loading'), { timeout: 5000 });
+			}
+		}, SLOW_START_MS);
+		const arriveTimer = setTimeout(() => {
+			this.play('arrive').finally(() => {
+				// whatever happened, the avatar is back in its corner
+				if (!this.playing) {
+					root.classList.remove('away');
+				}
+				if (this.root === root && !this.bubble) {
+					greet();
+				}
+			});
+		}, 300);
+		store.add(toDisposable(() => { clearTimeout(arriveTimer); clearTimeout(slowTimer); }));
 	}
 
 	private showMenu(anchor: HTMLElement | { x: number; y: number }): void {
