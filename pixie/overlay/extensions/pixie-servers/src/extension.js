@@ -14,8 +14,8 @@ const crypto = require('crypto');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const cp = require('child_process');
 const ssh = require('./ssh');
+const keys = require('./keys');
 const { t } = require('./i18n');
 
 /** @typedef {import('./ssh').Host} Host */
@@ -234,7 +234,8 @@ async function askHost(existing = {}) {
 		id: existing.id ?? crypto.randomUUID(),
 		label: label.trim(), host: host.trim(), user: user.trim(), port: Number(port),
 		auth: /** @type {'key' | 'password'} */ (auth.id), identityFile: identityFile || undefined,
-		remoteDir: remoteDir.trim() || undefined, group: group.trim() || undefined
+		remoteDir: remoteDir.trim() || undefined, group: group.trim() || undefined,
+		pixieKey: existing.pixieKey && identityFile === existing.pixieKey ? existing.pixieKey : undefined
 	};
 }
 
@@ -334,6 +335,11 @@ function activate(context) {
 		const host = await askHost(existing);
 		if (host) {
 			await setHosts(context, getHosts(context).map(h => h.id === host.id ? host : h));
+			if (host.pixieKey) {
+				keys.writeConfigBlock(host, host.pixieKey);
+			} else if (existing.pixieKey) {
+				keys.removeConfigBlock(existing);
+			}
 			tree.homes.delete(host.id);
 			tree.refresh();
 		}
@@ -342,11 +348,37 @@ function activate(context) {
 	command('pixie.servers.remove', async (/** @type {Node} */ node) => {
 		const host = await hostFrom(context, node);
 		if (!host) { return; }
+		const others = getHosts(context).filter(h => h.id !== host.id);
+		// the server's own key, made by Pixie Code and used by no other server in the list
+		const ownKey = host.pixieKey && keys.isPixieKey(host.pixieKey) && !others.some(h => h.identityFile === host.pixieKey) ? host.pixieKey : undefined;
+
 		const remove = t('host.remove');
-		if (await vscode.window.showWarningMessage(t('host.removeConfirm', host.label), { modal: true }, remove) === remove) {
-			await setHosts(context, getHosts(context).filter(h => h.id !== host.id));
-			updateEmpty();
-			tree.refresh();
+		const removeAll = t('host.removeAll');
+		const choice = ownKey
+			? await vscode.window.showWarningMessage(t('host.removeConfirmKey', host.label), { modal: true, detail: t('host.removeKeyDetail', path.basename(ownKey)) }, removeAll, remove)
+			: await vscode.window.showWarningMessage(t('host.removeConfirm', host.label), { modal: true }, remove);
+		if (choice !== remove && choice !== removeAll) {
+			return;
+		}
+
+		if (choice === removeAll && ownKey) {
+			// first the key on the server (it still works now), then this computer's copy
+			try {
+				const publicKey = fs.readFileSync(`${ownKey}.pub`, 'utf8').trim();
+				await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: t('host.removingKey', host.label) },
+					() => keys.removeFromServer(host, publicKey));
+			} catch (error) {
+				vscode.window.showWarningMessage(t('host.removeKeyFailed', host.label, errorText(error)));
+			}
+			keys.deleteKeyFiles(ownKey);
+			keys.removeConfigBlock(host);
+		}
+
+		await setHosts(context, others);
+		updateEmpty();
+		tree.refresh();
+		if (choice === removeAll && ownKey) {
+			vscode.window.showInformationMessage(t('host.removedAll', host.label));
 		}
 	});
 
@@ -368,12 +400,11 @@ function activate(context) {
 		const host = await hostFrom(context, node);
 		if (!host) { return; }
 
-		const keyFile = host.identityFile || path.join(os.homedir(), '.ssh', 'id_ed25519');
+		// A key chosen by hand stays; otherwise the server gets its own key (keys.js), so
+		// removing the server later can take it away without touching anything else
+		const keyFile = host.identityFile && !keys.isPixieKey(host.identityFile) ? host.identityFile : (host.pixieKey || keys.keyPathFor(host));
 		if (!fs.existsSync(`${keyFile}.pub`)) {
-			fs.mkdirSync(path.dirname(keyFile), { recursive: true });
-			await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: t('key.creating') }, () => new Promise((resolve, reject) => {
-				cp.execFile('ssh-keygen', ['-t', 'ed25519', '-N', '', '-C', `pixie-code@${os.hostname()}`, '-f', keyFile], { windowsHide: true }, error => error ? reject(error) : resolve(undefined));
-			}));
+			await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: t('key.creating') }, () => keys.createKey(keyFile));
 		}
 		const publicKey = fs.readFileSync(`${keyFile}.pub`, 'utf8').trim();
 		if (!/^ssh-[a-z0-9-]+ [A-Za-z0-9+/=]+/.test(publicKey)) {
@@ -390,7 +421,8 @@ function activate(context) {
 		});
 		terminal.show();
 
-		const keyHost = /** @type {Host} */ ({ ...host, auth: 'key', identityFile: host.identityFile || (keyFile === path.join(os.homedir(), '.ssh', 'id_ed25519') ? undefined : keyFile) });
+		const ownKey = keys.isPixieKey(keyFile);
+		const keyHost = /** @type {Host} */ ({ ...host, auth: 'key', identityFile: keyFile, pixieKey: ownKey ? keyFile : undefined });
 		let finished = false;
 		/** @param {boolean} warn say so when the key does not work yet */
 		const check = async warn => {
@@ -404,6 +436,13 @@ function activate(context) {
 			finished = true;
 			closed.dispose();
 			await setHosts(context, getHosts(context).map(h => h.id === host.id ? keyHost : h));
+			if (ownKey) {
+				try {
+					keys.writeConfigBlock(keyHost, keyFile); // `ssh` in a terminal uses the key too
+				} catch {
+					// the key still works in Pixie Code
+				}
+			}
 			tree.homes.delete(host.id);
 			tree.refresh();
 			vscode.window.showInformationMessage(t('key.installed', host.label));

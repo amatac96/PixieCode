@@ -15,6 +15,11 @@ echo "Applying Pixie Code branding"
 # {{{ product.json: names, ids, Open VSX, update server
 jsonTmp=$( jq -s '.[0] * .[1]' product.json "${PIXIE_DIR}/product.json" )
 
+# Pixie Code's own version (pixie/product.json) and the VS Code version it is based on,
+# shown in Help > About, the release titles and the update messages
+VSCODE_BASE_VERSION="${MS_TAG:-$( jq -r '.tag' "../upstream/${VSCODE_QUALITY:-stable}.json" )}"
+jsonTmp=$( jq --arg v "${VSCODE_BASE_VERSION}" '.vscodeVersion = $v' <<< "${jsonTmp}" )
+
 # extensions bundled with Pixie Code. Most come from their GitHub release at
 # build time; an entry with "download" is fetched from that URL here (Open VSX)
 # and handed to the build as a local VSIX. The build checks every "sha256".

@@ -1,4 +1,4 @@
-**Pixie Code @@VERSION@@** (beta) · based on VS Code [@@MS_TAG@@](@@MS_URL@@)
+**Pixie Code @@PIXIE_VERSION@@** (@@PIXIE_CHANNEL@@) · based on VS Code [@@MS_TAG@@](@@MS_URL@@) · build `@@VERSION@@`
 
 @@RELEASE_NOTES@@
 

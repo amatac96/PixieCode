@@ -10,12 +10,15 @@
 
 const vscode = require('vscode');
 const os = require('os');
+const fs = require('fs');
+const path = require('path');
 const { t } = require('./i18n');
 const { PIXIE_INTRO, PIXIE_PERSONA } = require('./persona');
 const { TOOL_DEFINITIONS, runTool, describeTool } = require('./tools');
 const { anthropicTurn } = require('./providers/anthropic');
 const { openaiTurn } = require('./providers/openai');
 const { claudeCodeTurn, findClaudeCode } = require('./providers/claudeCode');
+const { toAnthropicBlocks, toOpenAIParts } = require('./files');
 
 const MAX_STEPS = 60;
 const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/openai';
@@ -39,18 +42,22 @@ function systemPrompt() {
 		'- edit_file for focused changes to existing files, write_file for new files or full rewrites.',
 		'- run_command to run tests, builds, linters or git. Do not start long-running servers or watchers.',
 		'The user reviews and approves every file change and command. If they reject one, ask what they would like instead.',
+		'read_file and list_files also take absolute paths anywhere on the computer (like ~/Desktop or ~/Documents): outside the open folder the user is asked first, so only go there when the task needs it. read_file shows you images and PDFs too.',
+		'Files the user attaches (images, PDFs, text files) come with their message.',
 		'',
 		'Keep changes focused on what the user asked. When you are done, say briefly what you changed.',
 		'Use Markdown, with a language tag on code blocks.',
 		'',
 		`Open folder: ${folder ? folder.uri.fsPath : '(none: file tools are unavailable until the user opens a folder)'}`,
+		`Home folder: ${os.homedir()}`,
 		`Operating system: ${os.platform()} ${os.release()}`
 	].join('\n');
 }
 
 /**
  * @typedef {{ type: string, [key: string]: any }} ViewMessage
- * @typedef {{ kind: 'edit' | 'command', title: string, detail: string, diff?: { original: vscode.Uri, proposed: vscode.Uri, title: string } }} ApprovalRequest
+ * @typedef {{ kind: 'edit' | 'command' | 'read', title: string, detail: string, diff?: { original: vscode.Uri, proposed: vscode.Uri, title: string } }} ApprovalRequest
+ * @typedef {import('./files').Attachment} Attachment
  */
 
 class ChatSession {
@@ -71,6 +78,9 @@ class ChatSession {
 		this.abort = undefined;
 		/** @type {Map<string, { resolve: (approved: boolean) => void, request: ApprovalRequest }>} */
 		this.approvals = new Map();
+		/** Folders outside the open folder the user let Pixie read in this chat. */
+		/** @type {Set<string>} */
+		this.allowedOutside = new Set();
 		this.nextId = 1;
 	}
 
@@ -83,6 +93,7 @@ class ChatSession {
 		this.anthropicHistory = [];
 		this.openaiHistory = [];
 		this.claudeCodeSession = undefined;
+		this.allowedOutside.clear();
 	}
 
 	stop() {
@@ -123,8 +134,9 @@ class ChatSession {
 	/**
 	 * @param {string} text what the user typed
 	 * @param {{ label: string, prompt: string } | undefined} editorContext the active file and selection
+	 * @param {Attachment[]} [attachments] files the user attached
 	 */
-	async send(text, editorContext) {
+	async send(text, editorContext, attachments = []) {
 		if (this.busy) {
 			return;
 		}
@@ -143,19 +155,26 @@ class ChatSession {
 
 		const turnId = `turn-${this.nextId++}`;
 		const abort = this.abort = new AbortController();
-		const prompt = editorContext ? `${text}\n\n${editorContext.prompt}` : text;
+		const typed = text || t('attach.only');
+		const prompt = editorContext ? `${typed}\n\n${editorContext.prompt}` : typed;
 
-		this.post({ type: 'userMessage', text, context: editorContext?.label });
+		this.post({
+			type: 'userMessage', text, context: editorContext?.label,
+			attachments: attachments.map(a => ({
+				name: a.name, kind: a.kind,
+				preview: a.kind === 'image' && a.data && a.data.length < 2_000_000 ? `data:${a.mime};base64,${a.data}` : undefined
+			}))
+		});
 		this.post({ type: 'assistantStart', id: turnId, provider: PROVIDER_LABELS[/** @type {keyof typeof PROVIDER_LABELS} */(provider)] ?? provider });
 		this.post({ type: 'busy', busy: true });
 
 		try {
 			if (provider === 'anthropic') {
-				await this.runAnthropic(turnId, prompt, abort.signal);
+				await this.runAnthropic(turnId, prompt, abort.signal, attachments);
 			} else if (provider === 'openai' || provider === 'gemini') {
-				await this.runOpenAI(turnId, prompt, abort.signal, provider);
+				await this.runOpenAI(turnId, prompt, abort.signal, provider, attachments);
 			} else if (provider === 'claudeCode') {
-				await this.runClaudeCode(turnId, prompt, abort.signal);
+				await this.runClaudeCode(turnId, prompt, abort.signal, attachments);
 			}
 		} catch (error) {
 			if (abort.signal.aborted) {
@@ -260,8 +279,8 @@ class ChatSession {
 
 	// {{{ Claude, API key
 
-	/** @param {string} turnId @param {string} prompt @param {AbortSignal} signal */
-	async runAnthropic(turnId, prompt, signal) {
+	/** @param {string} turnId @param {string} prompt @param {AbortSignal} signal @param {Attachment[]} attachments */
+	async runAnthropic(turnId, prompt, signal, attachments) {
 		const apiKey = await this.context.secrets.get('pixie.ai.anthropicKey');
 		if (!apiKey) {
 			this.post({ type: 'needsSetup', provider: 'anthropic' });
@@ -272,7 +291,8 @@ class ChatSession {
 		const effort = String(config.get('anthropic.effort') || 'high');
 		const history = this.anthropicHistory;
 
-		history.push({ role: 'user', content: [{ type: 'text', text: prompt }] });
+		// documents and images go before the question
+		history.push({ role: 'user', content: [...toAnthropicBlocks(attachments), { type: 'text', text: prompt }] });
 
 		try {
 			for (let step = 0; step < MAX_STEPS; step++) {
@@ -317,7 +337,10 @@ class ChatSession {
 						continue;
 					}
 					results.push(await this.callTool(turnId, toolUse.id, toolUse.name, toolUse.input, signal, (output, isError) =>
-						({ type: 'tool_result', tool_use_id: toolUse.id, content: output, ...(isError ? { is_error: true } : {}) })));
+						typeof output === 'string'
+							? { type: 'tool_result', tool_use_id: toolUse.id, content: output, ...(isError ? { is_error: true } : {}) }
+							// an image or a PDF the tool read: the model sees it in the result
+							: { type: 'tool_result', tool_use_id: toolUse.id, content: [{ type: 'text', text: output.text }, ...toAnthropicBlocks([output.attachment])] }));
 				}
 				history.push({ role: 'user', content: results });
 			}
@@ -337,8 +360,8 @@ class ChatSession {
 
 	// {{{ OpenAI and compatible
 
-	/** @param {string} turnId @param {string} prompt @param {AbortSignal} signal */
-	async runOpenAI(turnId, prompt, signal, provider = 'openai') {
+	/** @param {string} turnId @param {string} prompt @param {AbortSignal} signal @param {string} provider @param {Attachment[]} attachments */
+	async runOpenAI(turnId, prompt, signal, provider = 'openai', attachments = []) {
 		const config = vscode.workspace.getConfiguration('pixie.ai');
 		const gemini = provider === 'gemini';
 		// Gemini through Google's OpenAI-compatible endpoint
@@ -351,7 +374,7 @@ class ChatSession {
 		}
 		const history = this.openaiHistory;
 
-		history.push({ role: 'user', content: prompt });
+		history.push({ role: 'user', content: attachments.length ? [{ type: 'text', text: prompt }, ...toOpenAIParts(attachments, gemini)] : prompt });
 
 		try {
 			for (let step = 0; step < MAX_STEPS; step++) {
@@ -367,13 +390,24 @@ class ChatSession {
 				if (!toolCalls.length) {
 					return;
 				}
+				// Tool messages only take text: images and PDFs the tools read follow in one user message
+				/** @type {Attachment[]} */
+				const seen = [];
 				for (const call of toolCalls) {
 					if (call.invalid) {
 						history.push({ role: 'tool', tool_call_id: call.id, content: 'INVALID_JSON: the arguments were not valid JSON. Send the call again.' });
 						continue;
 					}
-					history.push(await this.callTool(turnId, call.id, call.name, call.input, signal, (output, isError) =>
-						({ role: 'tool', tool_call_id: call.id, content: isError ? `Error: ${output}` : output })));
+					history.push(await this.callTool(turnId, call.id, call.name, call.input, signal, (output, isError) => {
+						if (typeof output !== 'string') {
+							seen.push(output.attachment);
+							return { role: 'tool', tool_call_id: call.id, content: `${output.text} (attached in the next message)` };
+						}
+						return { role: 'tool', tool_call_id: call.id, content: isError ? `Error: ${output}` : output };
+					}));
+				}
+				if (seen.length) {
+					history.push({ role: 'user', content: [{ type: 'text', text: 'Files read by the tool calls above:' }, ...toOpenAIParts(seen, gemini)] });
 				}
 			}
 		} finally {
@@ -390,11 +424,27 @@ class ChatSession {
 
 	// {{{ Claude Code
 
-	/** @param {string} turnId @param {string} prompt @param {AbortSignal} signal */
-	async runClaudeCode(turnId, prompt, signal) {
+	/** @param {string} turnId @param {string} prompt @param {AbortSignal} signal @param {Attachment[]} attachments */
+	async runClaudeCode(turnId, prompt, signal, attachments) {
 		const folder = vscode.workspace.workspaceFolders?.[0];
+
+		// Claude Code reads attachments itself: save them where it is allowed to look
+		const addDirs = [];
+		if (attachments.length) {
+			const dir = path.join(os.tmpdir(), 'pixie-ai-attachments', `${Date.now()}`);
+			fs.mkdirSync(dir, { recursive: true });
+			const paths = attachments.map((attachment, index) => {
+				const file = path.join(dir, `${index + 1}-${attachment.name.replace(/[\\/:*?"<>|]/g, '_')}`);
+				fs.writeFileSync(file, attachment.data !== undefined ? Buffer.from(attachment.data, 'base64') : (attachment.text ?? ''));
+				return file;
+			});
+			addDirs.push(dir);
+			prompt = `${prompt}\n\nAttached files (read them with the Read tool):\n${paths.map(file => `- ${file}`).join('\n')}`;
+		}
+
 		const { sessionId, isError, result } = await claudeCodeTurn({
 			prompt,
+			addDirs,
 			sessionId: this.claudeCodeSession,
 			cwd: folder ? folder.uri.fsPath : os.homedir(),
 			signal,
@@ -413,7 +463,7 @@ class ChatSession {
 	 * Runs a tool and shows it in the chat.
 	 * @template T
 	 * @param {string} turnId @param {string} toolId @param {string} name @param {any} input @param {AbortSignal} signal
-	 * @param {(output: string, isError: boolean) => T} toResult
+	 * @param {(output: import('./tools').ToolOutput, isError: boolean) => T} toResult
 	 * @returns {Promise<T>}
 	 */
 	async callTool(turnId, toolId, name, input, signal, toResult) {
@@ -423,7 +473,7 @@ class ChatSession {
 			if (signal.aborted) {
 				throw new Error('Stopped by the user.');
 			}
-			const output = await runTool(name, input, { approve: request => this.approve(request), signal });
+			const output = await runTool(name, input, { approve: request => this.approve(request), signal, allowedOutside: this.allowedOutside });
 			this.post({ type: 'tool', id: turnId, toolId, label, status: 'done' });
 			return toResult(output, false);
 		} catch (error) {

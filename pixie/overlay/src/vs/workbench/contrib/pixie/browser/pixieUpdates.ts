@@ -76,7 +76,8 @@ registerAction2(class extends Action2 {
 			return;
 		}
 
-		const current = productService.version;
+		const current = productService.version; // build number, used to compare
+		const shown = (productService as unknown as { pixieVersion?: string }).pixieVersion ?? current; // what people read
 		const base = (productService.updateUrl || VERSIONS_URL).replace(/\/+$/, '');
 		const url = `${base}/${latestJsonPath(productService.quality || 'stable', productService.target)}`;
 		const downloadUrl = productService.downloadUrl || DOWNLOAD_URL;
@@ -86,25 +87,25 @@ registerAction2(class extends Action2 {
 			const context = await requestService.request({ type: 'GET', url, timeout: 15000, callSite: 'pixie.checkForUpdates' }, CancellationToken.None);
 			const status = context.res.statusCode ?? 0;
 			if (status === 404) {
-				progress.updateMessage(pixieText('updates.none', current));
+				progress.updateMessage(pixieText('updates.none', shown));
 				return;
 			}
 			if (status < 200 || status >= 300) {
 				throw new Error(`HTTP ${status}`);
 			}
-			const latest = JSON.parse((await asText(context)) || '{}') as { name?: string; productVersion?: string };
+			const latest = JSON.parse((await asText(context)) || '{}') as { name?: string; productVersion?: string; pixieVersion?: string };
 			const latestVersion = latest.name || latest.productVersion;
 			if (!latestVersion) {
 				throw new Error('latest.json has no version');
 			}
 			if (compareVersions(latestVersion, current) > 0) {
 				progress.close();
-				notificationService.prompt(Severity.Info, pixieText('updates.available', latestVersion, current), [{
+				notificationService.prompt(Severity.Info, pixieText('updates.available', latest.pixieVersion || latestVersion, shown), [{
 					label: pixieText('updates.download'),
 					run: () => openerService.open(URI.parse(downloadUrl), { openExternal: true })
 				}]);
 			} else {
-				progress.updateMessage(pixieText('updates.latest', current));
+				progress.updateMessage(pixieText('updates.latest', shown));
 			}
 		} catch (error) {
 			progress.close();

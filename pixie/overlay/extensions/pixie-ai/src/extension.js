@@ -14,8 +14,13 @@ const { t, webviewStrings, isSpanish } = require('./i18n');
 const { ChatSession, PROVIDER_LABELS, GEMINI_BASE_URL } = require('./session');
 const { proposedContent } = require('./tools');
 const { findClaudeCode } = require('./providers/claudeCode');
+const { attachmentFromBytes, attachmentFromUri } = require('./files');
 
 const VIEW_ID = 'pixie.ai.chat';
+const PANEL_ID = 'pixie.ai.chatPanel';
+
+/** Messages that make up the conversation, replayed to a chat that opens later (tab or side bar). */
+const TRANSCRIPT_TYPES = new Set(['userMessage', 'assistantStart', 'text', 'thinking', 'tool', 'approval', 'approvalResolved', 'note', 'error', 'assistantEnd']);
 
 const CLAUDE_MODELS = [
 	{ id: 'claude-opus-5-5', label: 'Claude Opus 5.5', en: 'Recommended: the best balance for coding', es: 'Recomendado: el mejor equilibrio para programar' },
@@ -28,39 +33,151 @@ class ChatViewProvider {
 	/** @param {vscode.ExtensionContext} context */
 	constructor(context) {
 		this.context = context;
+		/** The chat in the side bar, and the chat in an editor tab (Pixie AI can be in both) */
 		/** @type {vscode.WebviewView | undefined} */
 		this.view = undefined;
-		/** @type {{ type: string, [key: string]: any }[]} messages posted before the view was ready */
-		this.pending = [];
+		/** @type {vscode.WebviewPanel | undefined} */
+		this.panel = undefined;
+		/** Chats that finished loading and get every message */
+		/** @type {Set<vscode.Webview>} */
+		this.webviews = new Set();
+		/** The conversation so far, for a chat that opens later */
+		/** @type {{ type: string, [key: string]: any }[]} */
+		this.transcript = [];
+		this.busy = false;
 		this.session = new ChatSession(context, message => this.post(message));
+		/** Files attached to the message being written, by id. */
+		/** @type {Map<string, import('./files').Attachment>} */
+		this.attachments = new Map();
+		this.nextAttachmentId = 1;
+	}
+
+	/** Stores an attachment and shows it in the composer. @param {import('./files').Attachment} attachment */
+	addAttachment(attachment) {
+		const id = `attachment-${this.nextAttachmentId++}`;
+		this.attachments.set(id, attachment);
+		this.post({
+			type: 'attachmentAdded', id, name: attachment.name, kind: attachment.kind,
+			preview: attachment.kind === 'image' && attachment.data && attachment.data.length < 2_000_000 ? `data:${attachment.mime};base64,${attachment.data}` : undefined
+		});
+	}
+
+	/** @param {vscode.Uri[]} uris */
+	async attachUris(uris) {
+		for (const uri of uris) {
+			try {
+				this.addAttachment(await attachmentFromUri(uri));
+			} catch (error) {
+				vscode.window.showWarningMessage(error instanceof Error ? error.message : String(error));
+			}
+		}
 	}
 
 	/** @param {{ type: string, [key: string]: any }} message */
 	post(message) {
-		if (this.view) {
-			this.view.webview.postMessage(message);
-		} else {
-			this.pending.push(message);
+		if (message.type === 'clear') {
+			this.transcript = [];
+		} else if (message.type === 'busy') {
+			this.busy = message.busy === true;
+		} else if (TRANSCRIPT_TYPES.has(message.type)) {
+			this.transcript.push(message);
+		}
+		for (const webview of this.webviews) {
+			webview.postMessage(message);
 		}
 	}
 
 	/** @param {vscode.WebviewView} view */
 	resolveWebviewView(view) {
 		this.view = view;
-		const media = vscode.Uri.joinPath(this.context.extensionUri, 'media');
-		view.webview.options = { enableScripts: true, localResourceRoots: [media] };
-		view.webview.html = this.html(view.webview, media);
+		this.attach(view.webview);
+		view.onDidDispose(() => {
+			this.webviews.delete(view.webview);
+			this.view = undefined;
+		});
+	}
 
-		view.webview.onDidReceiveMessage(async message => {
+	/** Pixie AI as an editor tab, next to the code, like Claude Code's "Open in New Tab". */
+	openTab() {
+		if (this.panel) {
+			this.panel.reveal(undefined, false);
+			return;
+		}
+		const media = vscode.Uri.joinPath(this.context.extensionUri, 'media');
+		const panel = this.panel = vscode.window.createWebviewPanel(PANEL_ID, 'Pixie AI',
+			{ viewColumn: vscode.window.activeTextEditor ? vscode.ViewColumn.Beside : vscode.ViewColumn.Active, preserveFocus: false },
+			{ enableScripts: true, retainContextWhenHidden: true, localResourceRoots: [media] });
+		panel.iconPath = vscode.Uri.joinPath(media, 'pixie-button.svg');
+		this.attach(panel.webview);
+		panel.onDidDispose(() => {
+			this.webviews.delete(panel.webview);
+			this.panel = undefined;
+		});
+	}
+
+	/** Shows the chat: the tab if it is open, otherwise the side bar if it is open, otherwise a new tab. */
+	async show() {
+		if (this.panel) {
+			this.panel.reveal(undefined, false);
+		} else if (this.view?.visible) {
+			await vscode.commands.executeCommand(`${VIEW_ID}.focus`);
+		} else {
+			this.openTab();
+		}
+	}
+
+	/** @param {vscode.Webview} webview */
+	attach(webview) {
+		const media = vscode.Uri.joinPath(this.context.extensionUri, 'media');
+		webview.options = { enableScripts: true, localResourceRoots: [media] };
+		webview.html = this.html(webview, media);
+
+		webview.onDidReceiveMessage(async message => {
 			switch (message.type) {
 				case 'ready':
-					this.post({ type: 'state', ...this.state() });
-					for (const queued of this.pending.splice(0)) {
-						view.webview.postMessage(queued);
+					// a chat that just opened catches up with the conversation
+					this.webviews.add(webview);
+					webview.postMessage({ type: 'state', ...this.state() });
+					for (const earlier of this.transcript) {
+						webview.postMessage(earlier);
+					}
+					webview.postMessage({ type: 'busy', busy: this.busy });
+					break;
+				case 'send': {
+					const ids = Array.isArray(message.attachments) ? message.attachments.map(String) : [];
+					const attachments = ids.map(id => this.attachments.get(id)).filter(a => a !== undefined);
+					for (const id of ids) {
+						this.attachments.delete(id);
+					}
+					await this.session.send(String(message.text || ''), currentEditorContext(), /** @type {import('./files').Attachment[]} */ (attachments));
+					break;
+				}
+				case 'attach': {
+					const picked = await vscode.window.showOpenDialog({ canSelectMany: true, openLabel: t('attach.pick'), defaultUri: vscode.workspace.workspaceFolders?.[0]?.uri });
+					if (picked?.length) {
+						await this.attachUris(picked);
 					}
 					break;
-				case 'send':
-					await this.session.send(String(message.text || ''), currentEditorContext());
+				}
+				case 'attachData':
+					// pasted or dropped from outside the editor: a data URL
+					try {
+						const match = /^data:([^;,]*)(;base64)?,(.*)$/s.exec(String(message.dataUrl || ''));
+						if (!match) {
+							throw new Error(t('attach.unsupported', String(message.name || 'file')));
+						}
+						const bytes = match[2] ? Buffer.from(match[3], 'base64') : Buffer.from(decodeURIComponent(match[3]));
+						this.addAttachment(attachmentFromBytes(String(message.name || 'pasted-image.png'), bytes, match[1] || undefined));
+					} catch (error) {
+						vscode.window.showWarningMessage(error instanceof Error ? error.message : String(error));
+					}
+					break;
+				case 'attachUris':
+					// dropped from the Explorer (hold Shift while dropping into the chat)
+					await this.attachUris((Array.isArray(message.uris) ? message.uris : []).map(/** @param {string} value */ value => vscode.Uri.parse(String(value))));
+					break;
+				case 'removeAttachment':
+					this.attachments.delete(String(message.id));
 					break;
 				case 'stop':
 					this.session.stop();
@@ -94,8 +211,6 @@ class ChatViewProvider {
 				}
 			}
 		});
-
-		view.onDidDispose(() => { this.view = undefined; });
 	}
 
 	state() {
@@ -105,13 +220,14 @@ class ChatViewProvider {
 
 	newChat() {
 		this.session.reset();
+		this.attachments.clear();
 		this.post({ type: 'clear' });
 		this.post({ type: 'state', ...this.state() });
 	}
 
 	/** @param {string} text */
 	async ask(text) {
-		await vscode.commands.executeCommand(`${VIEW_ID}.focus`);
+		await this.show();
 		await this.session.send(text, currentEditorContext());
 	}
 
@@ -133,10 +249,13 @@ class ChatViewProvider {
 </head>
 <body>
 <div id="messages" role="log" aria-live="polite"></div>
+<div id="drop-overlay" hidden></div>
 <form id="composer">
 	<div id="context-chip" hidden></div>
+	<div id="attachments" hidden></div>
 	<textarea id="input" rows="1"></textarea>
 	<div class="composer-actions">
+		<button type="button" id="attach" class="icon-button"></button>
 		<span id="provider-label"></span>
 		<button type="button" id="stop" class="secondary" hidden></button>
 		<button type="submit" id="send"></button>
@@ -281,8 +400,10 @@ function activate(context) {
 		vscode.window.registerWebviewViewProvider(VIEW_ID, provider, { webviewOptions: { retainContextWhenHidden: true } }),
 		vscode.workspace.registerTextDocumentContentProvider('pixie-proposed', proposedContent),
 
-		vscode.commands.registerCommand('pixie.ai.openChat', () => vscode.commands.executeCommand(`${VIEW_ID}.focus`)),
-		vscode.commands.registerCommand('pixie.ai.titleButton', () => vscode.commands.executeCommand(`${VIEW_ID}.focus`)),
+		vscode.commands.registerCommand('pixie.ai.openChat', () => provider.show()),
+		vscode.commands.registerCommand('pixie.ai.titleButton', () => provider.openTab()),
+		vscode.commands.registerCommand('pixie.ai.openInTab', () => provider.openTab()),
+		vscode.commands.registerCommand('pixie.ai.openInSideBar', () => vscode.commands.executeCommand(`${VIEW_ID}.focus`)),
 		vscode.commands.registerCommand('pixie.ai.newChat', () => provider.newChat()),
 		vscode.commands.registerCommand('pixie.ai.connect', async (/** @type {string | undefined} */ id) => {
 			if (await connect(context, typeof id === 'string' ? id : undefined)) {

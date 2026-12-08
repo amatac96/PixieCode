@@ -90,7 +90,8 @@ generateJson() {
     --arg hash            "${sha1hash}" \
     --arg timestamp       "${timestamp}" \
     --arg sha256hash      "${sha256hash}" \
-    '. | .url=$url | .name=$name | .version=$version | .productVersion=$productVersion | .hash=$hash | .timestamp=$timestamp | .sha256hash=$sha256hash' \
+    --arg pixieVersion    "$( jq -r '.pixieVersion // empty' pixie/product.json )" \
+    '. | .url=$url | .name=$name | .version=$version | .productVersion=$productVersion | .hash=$hash | .timestamp=$timestamp | .sha256hash=$sha256hash | .pixieVersion=$pixieVersion' \
     <<<'{}' )
 }
 

@@ -59,6 +59,18 @@
         "category": "Pixie AI"
       },
       {
+        "command": "pixie.ai.openInTab",
+        "title": "%command.openInTab%",
+        "category": "Pixie AI",
+        "icon": "$(link-external)"
+      },
+      {
+        "command": "pixie.ai.openInSideBar",
+        "title": "%command.openInSideBar%",
+        "category": "Pixie AI",
+        "icon": "$(layout-sidebar-right)"
+      },
+      {
         "command": "pixie.ai.newChat",
         "title": "%command.newChat%",
         "category": "Pixie AI",
@@ -149,6 +161,11 @@
           "command": "pixie.ai.connect",
           "when": "view == pixie.ai.chat",
           "group": "navigation@2"
+        },
+        {
+          "command": "pixie.ai.openInTab",
+          "when": "view == pixie.ai.chat",
+          "group": "navigation@90"
         }
       ],
       "commandPalette": [
@@ -277,6 +294,21 @@
           "type": "boolean",
           "default": false,
           "markdownDescription": "%setting.autoApproveCommands%"
+        },
+        "pixie.ai.outsideFolder": {
+          "type": "string",
+          "default": "ask",
+          "enum": [
+            "ask",
+            "allow",
+            "never"
+          ],
+          "enumDescriptions": [
+            "%setting.outsideFolder.ask%",
+            "%setting.outsideFolder.allow%",
+            "%setting.outsideFolder.never%"
+          ],
+          "markdownDescription": "%setting.outsideFolder%"
         }
       }
     },

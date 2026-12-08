@@ -15,8 +15,10 @@ const cp = require('child_process');
 /**
  * @typedef {{
  *   id: string, label: string, host: string, port: number, user: string,
- *   auth: 'key' | 'password', identityFile?: string, remoteDir?: string, group?: string
+ *   auth: 'key' | 'password', identityFile?: string, remoteDir?: string, group?: string,
+ *   pixieKey?: string
  * }} Host
+ * `pixieKey` is the server's own key, made by Pixie Code (see keys.js).
  */
 
 /** Quotes a value for the remote POSIX shell. */

@@ -18,6 +18,11 @@
 	const sendButton = document.getElementById('send');
 	const stopButton = document.getElementById('stop');
 	const providerLabel = document.getElementById('provider-label');
+	const attachButton = document.getElementById('attach');
+	const attachmentsEl = document.getElementById('attachments');
+	const dropOverlay = document.getElementById('drop-overlay');
+	/** Attachments in the composer: id -> chip element */
+	const attached = new Map();
 
 	let state = { provider: '', providerLabel: '' };
 	let busy = false;
@@ -29,6 +34,10 @@
 	input.placeholder = S['chat.placeholder'];
 	sendButton.textContent = S['chat.send'];
 	stopButton.textContent = S['chat.stop'];
+	attachButton.textContent = '+';
+	attachButton.title = S['chat.attach'];
+	attachButton.setAttribute('aria-label', S['chat.attach']);
+	dropOverlay.textContent = S['chat.dropHere'];
 
 	// {{{ helpers
 
@@ -281,15 +290,33 @@
 
 			case 'clear':
 				turns.clear(); tools.clear(); approvals.clear();
+				attached.clear(); attachmentsEl.replaceChildren(); attachmentsEl.hidden = true;
 				messagesEl.replaceChildren();
 				renderWelcome();
 				break;
+
+			case 'attachmentAdded': {
+				const chip = attachmentChip(message, true);
+				attached.set(message.id, chip);
+				attachmentsEl.appendChild(chip);
+				attachmentsEl.hidden = false;
+				break;
+			}
 
 			case 'userMessage': {
 				messagesEl.querySelector('.welcome')?.remove();
 				const element = el('div', 'message user');
 				element.appendChild(el('div', 'author', S['chat.you']));
-				element.appendChild(el('div', 'body plain', message.text));
+				if (message.text) {
+					element.appendChild(el('div', 'body plain', message.text));
+				}
+				if (message.attachments?.length) {
+					const list = el('div', 'sent-attachments');
+					for (const attachment of message.attachments) {
+						list.appendChild(attachmentChip(attachment, false));
+					}
+					element.appendChild(list);
+				}
 				if (message.context) {
 					element.appendChild(el('div', 'context', S['chat.context'].replace('{0}', message.context)));
 				}
@@ -389,6 +416,89 @@
 
 	// }}}
 
+	// {{{ attachments
+
+	function attachmentChip(attachment, removable) {
+		const chip = el('div', 'attachment ' + attachment.kind);
+		chip.title = attachment.name;
+		if (attachment.preview) {
+			const image = document.createElement('img');
+			image.src = attachment.preview;
+			image.alt = attachment.name;
+			chip.appendChild(image);
+		} else {
+			chip.appendChild(el('span', 'attachment-icon', attachment.kind === 'pdf' ? 'PDF' : attachment.kind === 'image' ? 'IMG' : 'TXT'));
+		}
+		chip.appendChild(el('span', 'attachment-name', attachment.name));
+		if (removable) {
+			const remove = el('button', 'attachment-remove', '×');
+			remove.type = 'button';
+			remove.title = S['chat.removeAttachment'];
+			remove.setAttribute('aria-label', `${S['chat.removeAttachment']} ${attachment.name}`);
+			remove.addEventListener('click', () => {
+				chip.remove();
+				attached.delete(attachment.id);
+				attachmentsEl.hidden = attached.size === 0;
+				vscode.postMessage({ type: 'removeAttachment', id: attachment.id });
+			});
+			chip.appendChild(remove);
+		}
+		return chip;
+	}
+
+	/** Files from the clipboard or dropped from outside the editor, read as data URLs. */
+	function attachFiles(files) {
+		for (const file of files) {
+			const reader = new FileReader();
+			reader.onload = () => vscode.postMessage({ type: 'attachData', name: file.name || 'pasted-image.png', dataUrl: reader.result });
+			reader.readAsDataURL(file);
+		}
+	}
+
+	attachButton.addEventListener('click', () => vscode.postMessage({ type: 'attach' }));
+
+	input.addEventListener('paste', event => {
+		const files = [...(event.clipboardData?.files ?? [])];
+		if (files.length) {
+			event.preventDefault();
+			attachFiles(files);
+		}
+	});
+
+	// Dropping files: from the desktop they arrive as files; from the Explorer (hold
+	// Shift while dropping) as a list of URIs the extension reads itself.
+	let dragDepth = 0;
+	document.addEventListener('dragenter', event => {
+		event.preventDefault();
+		dragDepth++;
+		dropOverlay.hidden = false;
+	});
+	document.addEventListener('dragleave', () => {
+		dragDepth = Math.max(0, dragDepth - 1);
+		if (!dragDepth) { dropOverlay.hidden = true; }
+	});
+	document.addEventListener('dragover', event => event.preventDefault());
+	document.addEventListener('drop', event => {
+		event.preventDefault();
+		dragDepth = 0;
+		dropOverlay.hidden = true;
+		const transfer = event.dataTransfer;
+		if (!transfer) { return; }
+		const uriList = transfer.getData('application/vnd.code.uri-list') || transfer.getData('text/uri-list');
+		if (uriList) {
+			const uris = uriList.split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith('#'));
+			if (uris.length) {
+				vscode.postMessage({ type: 'attachUris', uris });
+				return;
+			}
+		}
+		if (transfer.files?.length) {
+			attachFiles([...transfer.files]);
+		}
+	});
+
+	// }}}
+
 	// {{{ composer
 
 	function autosize() {
@@ -399,11 +509,14 @@
 	form.addEventListener('submit', event => {
 		event.preventDefault();
 		const text = input.value.trim();
-		if (!text || busy) {
+		if ((!text && !attached.size) || busy) {
 			return;
 		}
-		vscode.postMessage({ type: 'send', text });
+		vscode.postMessage({ type: 'send', text, attachments: [...attached.keys()] });
 		input.value = '';
+		attached.clear();
+		attachmentsEl.replaceChildren();
+		attachmentsEl.hidden = true;
 		autosize();
 	});
 

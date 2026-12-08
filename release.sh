@@ -37,7 +37,10 @@ if [[ $( gh release view "${RELEASE_VERSION}" --repo "${ASSETS_REPOSITORY}" 2>&1
 
     gh release create "${RELEASE_VERSION}" --repo "${ASSETS_REPOSITORY}" --title "${RELEASE_VERSION}" --notes-file release_notes.md
   else
-    gh release create "${RELEASE_VERSION}" --repo "${ASSETS_REPOSITORY}" --title "Pixie Code ${RELEASE_VERSION}" --generate-notes
+    # Pixie Code: the title shows Pixie Code's own version and the VS Code version it is based on
+    PIXIE_VERSION=$( jq -r '.pixieVersion' pixie/product.json )
+    PIXIE_CHANNEL=$( jq -r '.pixieChannel // empty' pixie/product.json )
+    gh release create "${RELEASE_VERSION}" --repo "${ASSETS_REPOSITORY}" --title "Pixie Code ${PIXIE_VERSION}${PIXIE_CHANNEL:+ ${PIXIE_CHANNEL}} · VS Code ${MS_TAG}" --generate-notes
 
     RELEASE_NOTES=$( gh release view "${RELEASE_VERSION}" --repo "${ASSETS_REPOSITORY}" --json "body" --jq ".body" )
 
@@ -51,6 +54,8 @@ if [[ $( gh release view "${RELEASE_VERSION}" --repo "${ASSETS_REPOSITORY}" 2>&1
     replace "s|@@QUALITY@@||g" release_notes.md
     replace "s|@@RELEASE_NOTES@@|${RELEASE_NOTES//$'\n'/\\n}|g" release_notes.md
     replace "s|@@VERSION@@|${VERSION}|g" release_notes.md
+    replace "s|@@PIXIE_VERSION@@|${PIXIE_VERSION}|g" release_notes.md
+    replace "s|@@PIXIE_CHANNEL@@|${PIXIE_CHANNEL:-stable}|g" release_notes.md
 
     gh release edit "${RELEASE_VERSION}" --repo "${ASSETS_REPOSITORY}" --notes-file release_notes.md
   fi

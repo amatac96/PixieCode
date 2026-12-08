@@ -10,9 +10,9 @@
 import { $, append } from '../../../../base/browser/dom.js';
 import { mainWindow } from '../../../../base/browser/window.js';
 import { pixieText } from '../common/pixieStrings.js';
-import { PIXIE_BALL, PIXIE_FRAMES, PIXIE_PALETTE, PixieFrame } from './pixieSprites.js';
+import { PIXIE_BALL, PIXIE_BUTTERFLY, PIXIE_FRAMES, PIXIE_NOTE, PIXIE_PALETTE, PixieFrame } from './pixieSprites.js';
 
-export type PixieGame = 'pet' | 'ball' | 'treat' | 'trick' | 'nap';
+export type PixieGame = 'pet' | 'ball' | 'treat' | 'trick' | 'nap' | 'butterfly' | 'dance' | 'hide';
 
 export interface IPixiePlayHooks {
 	/** Gives Pixie a treat and returns how many she got today. */
@@ -85,6 +85,9 @@ export class PixiePlayground {
 				case 'treat': await this.treat(); break;
 				case 'trick': await this.trick(); break;
 				case 'nap': await this.nap(); break;
+				case 'butterfly': await this.butterfly(); break;
+				case 'dance': await this.dance(); break;
+				case 'hide': await this.hideAndSeek(); break;
 			}
 			await this.puff(this.home());
 		} catch (error) {
@@ -226,6 +229,104 @@ export class PixiePlayground {
 		await this.run(target, start, true);
 		this.say(pixieText('play.ball.again'), start, 1500);
 		await this.loop(['wag', 'sit'], start, true, 6, 250);
+	}
+
+	private async butterfly(): Promise<void> {
+		const start = this.home();
+		const target = Math.max(20, Math.min(start - 180, start * 0.3));
+		this.show('sit', start, true);
+		this.say(pixieText('play.butterfly.go'), start, 1400);
+
+		// the butterfly flutters left on a wavy path, flapping its wings
+		const width = PIXIE_BUTTERFLY[0][0].length;
+		const butterfly = makeCanvas(this.layer, 'pixie-butterfly', width, PIXIE_BUTTERFLY[0].length);
+		let escaped = false;
+		const flight = (async () => {
+			let step = 0;
+			let x = start;
+			let y = SPRITE_HEIGHT + 10;
+			while (!escaped || y < 220) {
+				paint(butterfly, PIXIE_BUTTERFLY[Math.floor(step / 4) % 2], false);
+				if (escaped) {
+					x -= 3; y += 5; // up and away
+				} else {
+					x += (target + SPRITE_WIDTH / 2 - x) * 0.04;
+					y = SPRITE_HEIGHT * 0.7 + Math.sin(step / 6) * 26;
+				}
+				butterfly.style.left = `${Math.round(x)}px`;
+				butterfly.style.bottom = `${Math.round(y)}px`;
+				step++;
+				await this.wait(35);
+			}
+		})();
+		flight.catch(() => { /* cancelled */ });
+
+		await this.wait(500);
+		await this.run(start, target);
+		// two jumps, always just too short
+		for (let attempt = 0; attempt < 2; attempt++) {
+			for (const lift of [8, 18, 26, 30, 26, 18, 8, 0]) {
+				this.show(lift ? 'jump' : 'stand', target, true, lift);
+				await this.wait(55);
+			}
+			await this.wait(180);
+		}
+		escaped = true;
+		await flight;
+		butterfly.remove();
+		this.show('sit', target, true);
+		this.say(pixieText('play.butterfly.miss'), target, 1500);
+		await this.wait(900);
+		await this.run(target, start);
+		this.show('wag', start, true);
+		await this.wait(400);
+	}
+
+	private async dance(): Promise<void> {
+		const x = this.home();
+		this.say(pixieText('play.dance.go'), x, 1600);
+
+		// music notes float up while she dances
+		const notes = setInterval(() => {
+			const note = makeCanvas(this.layer, 'pixie-note', PIXIE_NOTE[0].length, PIXIE_NOTE.length);
+			paint(note, PIXIE_NOTE, false);
+			note.style.left = `${Math.round(x + 10 + Math.random() * (SPRITE_WIDTH - 20))}px`;
+			note.style.bottom = `${SPRITE_HEIGHT - 10}px`;
+			mainWindow.setTimeout(() => note.remove(), 1400);
+		}, 320);
+		try {
+			for (let i = 0; i < 8; i++) { // spin
+				this.show(i % 4 < 2 ? 'stand' : 'run2', x, i % 2 === 0);
+				await this.wait(110);
+			}
+			for (let n = 0; n < 2; n++) { // hop hop
+				for (const lift of [0, 10, 18, 10, 0]) {
+					this.show(lift ? 'jump' : 'stand', x, true, lift);
+					await this.wait(60);
+				}
+			}
+			await this.loop(['sit', 'paw', 'sit', 'paw'], x, true, 4, 220);
+			await this.loop(['wag', 'happy'], x, true, 6, 200);
+		} finally {
+			clearInterval(notes);
+		}
+		this.say(pixieText('play.dance.end'), x, 1400);
+		await this.wait(600);
+	}
+
+	private async hideAndSeek(): Promise<void> {
+		const start = this.home();
+		const away = this.layer.clientWidth + 10;
+		this.show('sit', start, true);
+		this.say(pixieText('play.hide.go'), start, 1500);
+		await this.wait(900);
+		await this.run(start, away); // off the right edge
+		this.hide();
+		await this.wait(1500);
+		await this.run(away, start); // and back
+		this.show('happy', start, true);
+		this.say(pixieText('play.hide.found'), start, 1600);
+		await this.loop(['wag', 'happy'], start, true, 6, 230);
 	}
 
 	private async treat(): Promise<void> {

@@ -1,4 +1,6 @@
 {
+  "pixieVersion": "0.2.0",
+  "pixieChannel": "Beta",
   "nameShort": "Pixie Code",
   "nameLong": "Pixie Code",
   "applicationName": "pixiecode",

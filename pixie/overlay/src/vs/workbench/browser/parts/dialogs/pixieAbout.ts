@@ -10,8 +10,10 @@ import './media/pixieAbout.css';
 import { $, addDisposableListener, append, EventType } from '../../../../base/browser/dom.js';
 import { Dialog, DialogContentsAlignment } from '../../../../base/browser/ui/dialog/dialog.js';
 import { DisposableStore } from '../../../../base/common/lifecycle.js';
+import { language } from '../../../../base/common/platform.js';
 import { URI } from '../../../../base/common/uri.js';
 import { localize } from '../../../../nls.js';
+import product from '../../../../platform/product/common/product.js';
 import { IClipboardService } from '../../../../platform/clipboard/common/clipboardService.js';
 import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
 import { ILayoutService } from '../../../../platform/layout/browser/layoutService.js';
@@ -22,6 +24,16 @@ import { createWorkbenchDialogOptions } from './dialog.js';
 const PIXIE_AUTHOR_GITHUB = 'amatac96';
 const PIXIE_AUTHOR_DISCORD = 'amatacx';
 const PIXIE_REPOSITORY = 'https://github.com/amatac96/PixieCode';
+
+/** Pixie Code's own version and the VS Code version it is built on (pixie/product.json, prepare_pixie.sh). */
+export function pixieVersionInfo(): { pixie: string; channel: string; vscode: string } {
+	const info = product as unknown as { pixieVersion?: string; pixieChannel?: string; vscodeVersion?: string };
+	return {
+		pixie: info.pixieVersion ?? product.version,
+		channel: info.pixieChannel ?? '',
+		vscode: info.vscodeVersion ?? product.version.split('.').slice(0, 2).join('.')
+	};
+}
 
 export interface IPixieAboutServices {
 	readonly keybindingService: IKeybindingService;
@@ -35,7 +47,22 @@ export interface IPixieAboutServices {
 export async function showPixieAboutDialog(title: string, details: string, detailsToCopy: string, services: IPixieAboutServices): Promise<void> {
 	const disposables = new DisposableStore();
 
+	// Pixie Code's version first, then VS Code's details (version, commit, Electron...)
+	const versions = pixieVersionInfo();
+	const versionLines = `Pixie Code: ${versions.pixie}${versions.channel ? ` (${versions.channel})` : ''}
+VS Code: ${versions.vscode}
+`;
+	details = versionLines + details;
+	detailsToCopy = versionLines + detailsToCopy;
+
 	const renderBody = (parent: HTMLElement) => {
+		const version = append(parent, $('.pixie-about-version'));
+		append(version, $('span.pixie-about-version-number')).textContent = `v${versions.pixie}`;
+		if (versions.channel) {
+			append(version, $('span.pixie-about-version-channel')).textContent = versions.channel;
+		}
+		append(parent, $('.pixie-about-base')).textContent = (/^es/i.test(language) ? 'Basado en VS Code {0}' : 'Based on VS Code {0}').replace('{0}', versions.vscode);
+
 		append(parent, $('.pixie-about-tagline')).textContent = localize('pixieAbout.tagline', "A code editor with a little companion named Pixie.");
 
 		const contacts = append(parent, $('.pixie-about-contacts'));

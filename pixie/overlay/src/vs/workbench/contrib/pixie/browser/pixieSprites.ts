@@ -453,3 +453,28 @@ export const PIXIE_BALL = [
 	'oBbbo',
 	'.ooo.',
 ];
+
+export const PIXIE_BUTTERFLY = [
+	[
+		'pp...pp',
+		'pqpopqp',
+		'.ppopp.',
+		'pqpopqp',
+		'pp...pp',
+	],
+	[
+		'...o...',
+		'..pop..',
+		'..qoq..',
+		'..pop..',
+		'.......',
+	],
+];
+
+export const PIXIE_NOTE = [
+	'..pp',
+	'..pq',
+	'..p.',
+	'ppp.',
+	'ppp.',
+];

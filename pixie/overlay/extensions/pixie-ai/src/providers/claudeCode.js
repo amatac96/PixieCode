@@ -74,7 +74,7 @@ function findClaudeCode() {
 /**
  * Sends one message to Claude Code and streams what it does.
  * @param {{
- *   prompt: string, sessionId: string | undefined, cwd: string, signal: AbortSignal,
+ *   prompt: string, sessionId: string | undefined, cwd: string, signal: AbortSignal, addDirs?: string[],
  *   onText: (text: string) => void,
  *   onTool: (name: string, input: any) => void
  * }} options
@@ -108,6 +108,15 @@ function claudeCodeTurn(options) {
 	}
 	if (options.sessionId) {
 		args.push('--resume', options.sessionId);
+	}
+	// folders it may use besides the open one (the chat's attachments)
+	for (const dir of options.addDirs ?? []) {
+		args.push('--add-dir', dir);
+	}
+	// Reading (never changing) files in the user's home folder, like ~/Desktop. Claude Code
+	// can't ask for permission in this chat, so the pixie.ai.outsideFolder setting decides.
+	if (String(config.get('outsideFolder') || 'ask') !== 'never') {
+		args.push('--allowedTools', 'Read(~/**)');
 	}
 
 	return new Promise((resolve, reject) => {

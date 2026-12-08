@@ -5,14 +5,18 @@
 // @ts-check
 'use strict';
 
-// The tools Pixie's agent can use on the open folder. Reading is free; writing,
-// editing and running commands always go through `approve` first (unless the
-// user turned on auto approval in the settings).
+// The tools Pixie's agent can use. They work on the open folder; reading is free,
+// while writing, editing and running commands go through `approve` first (unless
+// the user turned on auto approval in the settings). Files outside the open
+// folder can be read and changed too, but only with the user's approval each time
+// (the pixie.ai.outsideFolder setting: ask, allow reading, or never).
 
 const vscode = require('vscode');
 const path = require('path');
 const cp = require('child_process');
+const os = require('os');
 const { t } = require('./i18n');
+const { attachmentFromBytes, isVisual, sizeLabel } = require('./files');
 
 const EXCLUDE = '**/{node_modules,.git,dist,out,build,.next,.venv,__pycache__}/**';
 const MAX_READ_CHARS = 120000;
@@ -22,11 +26,11 @@ const MAX_OUTPUT_CHARS = 30000;
 const TOOL_DEFINITIONS = [
 	{
 		name: 'read_file',
-		description: 'Read a text file from the open folder. Returns the content with line numbers. Use start_line/end_line for large files.',
+		description: 'Read a file. Text files come back with line numbers (use start_line/end_line for large files); images (png, jpg, gif, webp) and PDFs come back so you can see them. The path is relative to the open folder, or absolute anywhere on the computer (like ~/Desktop/report.pdf): outside the open folder the user is asked first.',
 		input_schema: {
 			type: 'object',
 			properties: {
-				path: { type: 'string', description: 'Path relative to the open folder.' },
+				path: { type: 'string', description: 'Path relative to the open folder, or an absolute path (~ is the home folder).' },
 				start_line: { type: 'integer', description: 'First line to read (1-based). Optional.' },
 				end_line: { type: 'integer', description: 'Last line to read (1-based, inclusive). Optional.' }
 			},
@@ -35,11 +39,11 @@ const TOOL_DEFINITIONS = [
 	},
 	{
 		name: 'list_files',
-		description: 'List files. Give `glob` (like "src/**/*.ts") to find files anywhere, or `path` to list one directory. Common build and dependency folders are skipped.',
+		description: 'List files. Give `glob` (like "src/**/*.ts") to find files in the open folder, or `path` to list one directory, also outside the open folder (like ~/Desktop; the user is asked first). Common build and dependency folders are skipped.',
 		input_schema: {
 			type: 'object',
 			properties: {
-				path: { type: 'string', description: 'Directory relative to the open folder. Optional, defaults to the folder root.' },
+				path: { type: 'string', description: 'Directory relative to the open folder, or an absolute path (~ is the home folder). Optional, defaults to the folder root.' },
 				glob: { type: 'string', description: 'Glob pattern relative to the open folder. Optional.' }
 			},
 			required: []
@@ -128,15 +132,57 @@ function workspaceRoot() {
 	return folder.uri;
 }
 
-/** @param {string} filePath */
+/**
+ * Resolves a path from the model. `outside` is true for paths outside the open
+ * folder (or any absolute path when no folder is open); `label` is what the chat shows.
+ * @param {string} filePath
+ */
 function resolvePath(filePath) {
-	const root = workspaceRoot();
-	const absolute = path.isAbsolute(filePath) ? path.normalize(filePath) : path.join(root.fsPath, filePath || '.');
-	const relative = path.relative(root.fsPath, absolute);
+	let value = String(filePath || '.').trim();
+	if (value === '~' || value.startsWith('~/') || value.startsWith('~\\')) {
+		value = path.join(os.homedir(), value.slice(1));
+	}
+	const folder = vscode.workspace.workspaceFolders?.[0];
+	if (!folder) {
+		if (!path.isAbsolute(value)) {
+			throw new Error(t('error.noWorkspace'));
+		}
+		const absolute = path.normalize(value);
+		return { uri: vscode.Uri.file(absolute), relative: absolute, outside: true };
+	}
+	const root = folder.uri.fsPath;
+	const absolute = path.isAbsolute(value) ? path.normalize(value) : path.join(root, value);
+	const relative = path.relative(root, absolute);
 	if (relative.startsWith('..') || path.isAbsolute(relative)) {
+		return { uri: vscode.Uri.file(absolute), relative: absolute, outside: true };
+	}
+	return { uri: vscode.Uri.file(absolute), relative: relative.replace(/\\/g, '/') || '.', outside: false };
+}
+
+/**
+ * Checks a path outside the open folder against the pixie.ai.outsideFolder setting.
+ * Reading asks once per folder per chat (or not at all with "allow"); changes always ask.
+ * @param {{ uri: vscode.Uri, relative: string }} target
+ * @param {'read' | 'write'} access
+ * @param {ToolContext} context
+ */
+async function allowOutside(target, access, context) {
+	const mode = String(vscode.workspace.getConfiguration('pixie.ai').get('outsideFolder') || 'ask');
+	if (mode === 'never') {
 		throw new Error(t('error.outsideWorkspace'));
 	}
-	return { uri: vscode.Uri.file(absolute), relative: relative.replace(/\\/g, '/') || '.' };
+	if (access === 'write') {
+		return; // write_file / edit_file always show the change for approval
+	}
+	const folder = path.dirname(target.uri.fsPath).toLowerCase();
+	if (mode === 'allow' || [...context.allowedOutside].some(allowed => folder === allowed || folder.startsWith(allowed + path.sep))) {
+		return;
+	}
+	const approved = await context.approve({ kind: 'read', title: t('tool.readOutside'), detail: target.uri.fsPath });
+	if (!approved) {
+		throw new Error('The user did not allow reading this path. Ask them before trying again.');
+	}
+	context.allowedOutside.add(folder);
 }
 
 /** Current text of a file, including unsaved changes in an open editor. Undefined if it does not exist. */
@@ -180,23 +226,37 @@ function truncate(text, max = MAX_OUTPUT_CHARS) {
 }
 
 /**
- * @typedef {{ kind: 'edit' | 'command', title: string, detail: string, diff?: { original: vscode.Uri, proposed: vscode.Uri, title: string } }} ApprovalRequest
+ * @typedef {{ kind: 'edit' | 'command' | 'read', title: string, detail: string, diff?: { original: vscode.Uri, proposed: vscode.Uri, title: string } }} ApprovalRequest
  * @typedef {(request: ApprovalRequest) => Promise<boolean>} Approve
+ * @typedef {{ approve: Approve, signal?: AbortSignal, allowedOutside: Set<string> }} ToolContext
+ * @typedef {string | { text: string, attachment: import('./files').Attachment }} ToolOutput
+ *   a text result, or a text plus an image / PDF for the model to look at
  */
 
 /**
- * Runs one tool call. Returns the text result for the model; throws on failure.
+ * Runs one tool call. Returns the result for the model; throws on failure.
  * @param {string} name
  * @param {any} input
- * @param {{ approve: Approve, signal?: AbortSignal }} options
+ * @param {ToolContext} context
+ * @returns {Promise<ToolOutput>}
  */
-async function runTool(name, input, { approve, signal }) {
+async function runTool(name, input, context) {
+	const { approve, signal } = context;
 	input = input && typeof input === 'object' ? input : {};
 	const config = vscode.workspace.getConfiguration('pixie.ai');
 
 	switch (name) {
 		case 'read_file': {
-			const { uri, relative } = resolvePath(String(input.path ?? ''));
+			const target = resolvePath(String(input.path ?? ''));
+			const { uri, relative } = target;
+			if (target.outside) {
+				await allowOutside(target, 'read', context);
+			}
+			if (isVisual(uri.fsPath)) {
+				const bytes = await vscode.workspace.fs.readFile(uri);
+				const attachment = attachmentFromBytes(path.basename(uri.fsPath), bytes, undefined, uri.fsPath);
+				return { text: `${relative} (${attachment.kind === 'pdf' ? 'PDF' : 'image'}, ${sizeLabel(attachment.size)})`, attachment };
+			}
 			const text = await currentText(uri);
 			if (text === undefined) {
 				throw new Error(`File not found: ${relative}`);
@@ -215,7 +275,12 @@ async function runTool(name, input, { approve, signal }) {
 				const list = files.map(f => path.relative(root.fsPath, f.fsPath).replace(/\\/g, '/')).sort();
 				return list.length ? list.join('\n') + (list.length === 500 ? '\n... (first 500 files)' : '') : 'No files match.';
 			}
-			const { uri, relative } = resolvePath(String(input.path ?? '.'));
+			const target = resolvePath(String(input.path ?? '.'));
+			const { uri, relative } = target;
+			if (target.outside) {
+				// listing asks for the folder itself, not its parent
+				await allowOutside({ uri: vscode.Uri.joinPath(uri, '_'), relative }, 'read', context);
+			}
 			const entries = await vscode.workspace.fs.readDirectory(uri);
 			const list = entries
 				.sort((a, b) => (b[1] - a[1]) || a[0].localeCompare(b[0]))
@@ -267,7 +332,11 @@ async function runTool(name, input, { approve, signal }) {
 			if (!vscode.workspace.isTrusted) {
 				throw new Error(t('error.untrusted'));
 			}
-			const { uri, relative } = resolvePath(String(input.path ?? ''));
+			const target = resolvePath(String(input.path ?? ''));
+			const { uri, relative } = target;
+			if (target.outside) {
+				await allowOutside(target, 'write', context);
+			}
 			const original = await currentText(uri);
 			let updated;
 
@@ -295,7 +364,8 @@ async function runTool(name, input, { approve, signal }) {
 
 			const originalUri = proposedContent.set(`${relative} (original)`, original ?? '');
 			const proposedUri = proposedContent.set(relative, updated);
-			const approved = config.get('autoApproveEdits') === true || await approve({
+			// outside the open folder, a change is always shown for approval
+			const approved = (config.get('autoApproveEdits') === true && !target.outside) || await approve({
 				kind: 'edit',
 				title: t(name === 'write_file' ? 'tool.write_file' : 'tool.edit_file', relative),
 				detail: name === 'edit_file' ? diffSummary(String(input.old_text ?? ''), String(input.new_text ?? '')) : truncate(updated, 4000),
