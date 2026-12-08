@@ -19,6 +19,7 @@ on:
           - windows-x64
           - macos-x64
           - macos-arm64
+          - linux-x64
 
 env:
   APP_NAME: PixieCode
@@ -48,6 +49,9 @@ jobs:
           - id: macos-arm64
             os: osx
             arch: arm64
+          - id: linux-x64
+            os: linux
+            arch: x64
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

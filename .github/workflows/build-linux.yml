@@ -209,6 +209,15 @@ jobs:
         run: ./release.sh
         if: env.SHOULD_BUILD == 'yes'
 
+      # latest.json for linux/x64: Linux has no built-in updater, but "Check for
+      # Updates..." reads it to say whether a newer version exists
+      - name: Update versions repo
+        env:
+          GITHUB_TOKEN: ${{ secrets.VERSIONS_REPO_TOKEN }}
+          GITHUB_USERNAME: ${{ github.repository_owner }}
+        run: ./update_version.sh
+        if: env.SHOULD_BUILD == 'yes' && vars.VERSIONS_REPO_READY == 'yes'
+
   appimage:
     needs:
       - check
