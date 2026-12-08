@@ -14,5 +14,9 @@
     "vscode": true,
     "VSCode-*": true
   },
-  "git.ignoreLimitWarning": true
+  "git.ignoreLimitWarning": true,
+  // vscode/ is its own git repository (Microsoft's source with the patches
+  // applied): keep its thousands of changes out of Source Control
+  "git.repositoryScanIgnoredFolders": ["vscode", "VSCode-win32-x64", "node_modules"],
+  "git.ignoredRepositories": ["vscode"]
 }
